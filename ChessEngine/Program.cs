@@ -2,8 +2,9 @@
 {
     internal class Program
     {
-        static void Main(string[] args)
+        static void Main()
         {
+            Calculate.Board(true, new Board(), 3, 5);
         }
     }
 }
