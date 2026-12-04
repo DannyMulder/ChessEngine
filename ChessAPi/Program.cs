@@ -9,16 +9,13 @@ namespace ChessAPi
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            var frontendUrl = builder.Configuration["FrontendUrl"]
-                ?? "http://localhost:63342";
-
             // Services registreren
             builder.Services.AddCors(options =>
             {
                 options.AddPolicy("AllowFrontend", policy =>
                 {
                     policy
-                        .WithOrigins(frontendUrl)
+                        .WithOrigins("https://205264.leverhet.in")
                         .AllowAnyHeader()
                         .AllowAnyMethod()
                         .AllowCredentials();
