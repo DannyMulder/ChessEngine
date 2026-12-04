@@ -15,10 +15,10 @@ namespace ChessAPi
                 options.AddPolicy("AllowFrontend", policy =>
                 {
                     policy
-                        .WithOrigins("https://205264.leverhet.in")
-                        .AllowAnyHeader()
-                        .AllowAnyMethod()
-                        .AllowCredentials();
+                        .WithOrigins("https://205264.leverhet.in");
+                        //.AllowAnyHeader()
+                        //.AllowAnyMethod()
+                        //.AllowCredentials();
                 });
             });
 
