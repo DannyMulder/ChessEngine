@@ -1,3 +1,4 @@
+using ChessEngine;
 using Microsoft.AspNetCore.SignalR;
 
 namespace ChessAPi
@@ -21,6 +22,14 @@ namespace ChessAPi
                 });
             });
 
+            builder.Services.ConfigureHttpJsonOptions(options =>
+            {
+                options.SerializerOptions.IncludeFields = true;
+
+                options.SerializerOptions.NumberHandling =
+                    System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString;
+            });
+
             builder.Services.AddSignalR();
 
             var app = builder.Build();
@@ -28,10 +37,63 @@ namespace ChessAPi
             app.UseRouting();
             app.UseCors("AllowFrontend");
 
+            app.MapPost("/EngineMove", (RequestEngineMove request) =>
+            {
+                Board newBoard = new();
+                if (request.Move != new Move())
+                {
+                    if (!Calculate.GetAllMoves(!request.White, request.Board)
+                    .Any(move => move.start == request.Move.start && move.end == request.Move.end))
+                    {
+                        return Results.BadRequest();
+                    }
+
+                    newBoard = request.Board.MovePiece(request.Move);
+                }
+                else newBoard = request.Board;
+
+                (Move? move, double score) = Calculate.Board(
+                    request.White,
+                    newBoard,
+                    request.Depth,
+                    request.ThinkingTime
+                );
+
+                if (move == null)
+                    return Results.BadRequest();
+                if (double.IsInfinity(score))
+                    score = 0;
+
+                //Console.WriteLine(ChessEngine.Program.MoveToString(move ?? new Move(0, 0, 0)));
+
+                return Results.Ok(new EngineMoveResponse(
+                    newBoard.MovePiece(move ?? new Move()),
+                    score
+                ));
+            });
+
+            app.MapPost("/LegalMoves", (RequestLegalMoves request) =>
+            {
+                List<Move> moves = Calculate.GetAllMoves(request.White, request.Board);
+
+                moves.RemoveAll(move =>
+                    Calculate.IsSquareAttacked(
+                        request.White,
+                        request.Board.MovePiece(move)
+                    )
+                );
+
+                return moves;
+            });
+
             app.MapHub<ChessHub>("/chessHub");
 
             app.Run("http://localhost:5000");
         }
+
+        public record RequestEngineMove(bool White, Board Board, Move Move, int Depth, int ThinkingTime);
+        public record EngineMoveResponse(Board Board, double Score);
+        public record RequestLegalMoves(bool White, Board Board);
     }
     public class UserQueue(string roomName, string playerID, string connectionID)
     {
@@ -40,7 +102,7 @@ namespace ChessAPi
         public string ConnectionID = connectionID;
     }
 
-    public class Game(string roomName, string player1ID, string player2ID, string board)
+    public class Game(string roomName, string player1ID, string player2ID, Board board)
     {
         public string RoomName { get; set; } = roomName;
         public string[] Players { get; set; } = { player1ID, player2ID };
@@ -55,7 +117,7 @@ namespace ChessAPi
 
         public bool Finished = false;
         public bool Playing { get; set; } = true;
-        public string Board { get; set; } = board;
+        public Board Board { get; set; } = board;
     }
     public class ChessHub : Hub
     {
@@ -92,7 +154,7 @@ namespace ChessAPi
                         await Clients.Client(waiter.ConnectionID).SendAsync("Connected", waiter.roomName);
 
                         queue.RemoveAt(0);
-                        Game game = new(waiter.roomName, waiter.playerID, playerID, "rnbqkbnrpppppppp................................PPPPPPPPRNBQKBNR");
+                        Game game = new(waiter.roomName, waiter.playerID, playerID, new Board());
                         activeGames.Add(game);
                         _ = StartGameTimer(game);
                     }
@@ -138,7 +200,7 @@ namespace ChessAPi
             }
         }
 
-        public async Task SendMove(string board, string gameID, string playerID)
+        public async Task SendMove(Board board, string gameID, string playerID)
         {
             try
             {
