@@ -9,13 +9,16 @@ namespace ChessAPi
         {
             var builder = WebApplication.CreateBuilder(args);
 
+            var frontendUrl = builder.Configuration["FrontendUrl"]
+                ?? "http://localhost:63342";
+
             // Services registreren
             builder.Services.AddCors(options =>
             {
                 options.AddPolicy("AllowFrontend", policy =>
                 {
                     policy
-                        .WithOrigins("http://localhost:63342")
+                        .WithOrigins(frontendUrl)
                         .AllowAnyHeader()
                         .AllowAnyMethod()
                         .AllowCredentials();
@@ -88,7 +91,7 @@ namespace ChessAPi
 
             app.MapHub<ChessHub>("/chessHub");
 
-            app.Run("http://localhost:5000");
+            app.Run();
         }
 
         public record RequestEngineMove(bool White, Board Board, Move Move, int Depth, int ThinkingTime);
