@@ -10,15 +10,26 @@ namespace ChessAPi
             var builder = WebApplication.CreateBuilder(args);
 
             // Services registreren
+            //builder.Services.AddCors(options =>
+            //{
+            //    options.AddPolicy("AllowFrontend", policy =>
+            //    {
+            //        policy
+            //            .WithOrigins("https://205264.leverhet.in");
+            //            //.AllowAnyHeader()
+            //            //.AllowAnyMethod()
+            //            //.AllowCredentials();
+            //    });
+            //});
             builder.Services.AddCors(options =>
             {
                 options.AddPolicy("AllowFrontend", policy =>
                 {
                     policy
-                        .WithOrigins("https://205264.leverhet.in");
-                        //.AllowAnyHeader()
-                        //.AllowAnyMethod()
-                        //.AllowCredentials();
+                        .WithOrigins("https://205264.leverhet.in")
+                        .AllowAnyHeader()
+                        .AllowAnyMethod()
+                        .AllowCredentials();
                 });
             });
 
