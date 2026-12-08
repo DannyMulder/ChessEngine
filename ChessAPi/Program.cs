@@ -10,23 +10,12 @@ namespace ChessAPi
             var builder = WebApplication.CreateBuilder(args);
 
             // Services registreren
-            //builder.Services.AddCors(options =>
-            //{
-            //    options.AddPolicy("AllowFrontend", policy =>
-            //    {
-            //        policy
-            //            .WithOrigins("https://205264.leverhet.in");
-            //            //.AllowAnyHeader()
-            //            //.AllowAnyMethod()
-            //            //.AllowCredentials();
-            //    });
-            //});
             builder.Services.AddCors(options =>
             {
                 options.AddPolicy("AllowFrontend", policy =>
                 {
                     policy
-                        .WithOrigins("https://205264.leverhet.in")
+                        .WithOrigins("https://205264.leverhet.in", "http://localhost:63342")
                         .AllowAnyHeader()
                         .AllowAnyMethod()
                         .AllowCredentials();
@@ -43,220 +32,154 @@ namespace ChessAPi
 
             builder.Services.AddSignalR();
 
+            builder.Services.AddSingleton<QueueManager>();
+            builder.Services.AddSingleton<GameManager>();
+            builder.Services.AddHostedService<GameMonitor>();
+
             var app = builder.Build();
 
             app.UseRouting();
             app.UseCors("AllowFrontend");
 
-            app.MapPost("/EngineMove", (RequestEngineMove request) =>
-            {
-                Board newBoard = new();
-                if (request.Move != new Move())
-                {
-                    if (!Calculate.GetAllMoves(!request.White, request.Board)
-                    .Any(move => move.start == request.Move.start && move.end == request.Move.end))
-                    {
-                        return Results.BadRequest();
-                    }
-
-                    newBoard = request.Board.MovePiece(request.Move);
-                }
-                else newBoard = request.Board;
-
-                (Move? move, double score) = Calculate.Board(
-                    request.White,
-                    newBoard,
-                    request.Depth,
-                    request.ThinkingTime
-                );
-
-                if (move == null)
-                    return Results.BadRequest();
-                if (double.IsInfinity(score))
-                    score = 0;
-
-                //Console.WriteLine(ChessEngine.Program.MoveToString(move ?? new Move(0, 0, 0)));
-
-                return Results.Ok(new EngineMoveResponse(
-                    newBoard.MovePiece(move ?? new Move()),
-                    score
-                ));
-            });
-
-            app.MapPost("/LegalMoves", (RequestLegalMoves request) =>
-            {
-                List<Move> moves = Calculate.GetAllMoves(request.White, request.Board);
-
-                moves.RemoveAll(move =>
-                    Calculate.IsSquareAttacked(
-                        request.White,
-                        request.Board.MovePiece(move)
-                    )
-                );
-
-                return moves;
-            });
-
-            app.MapHub<ChessHub>("/chessHub");
+            app.MapChessEndpoints();
 
             app.Run();
         }
-
-        public record RequestEngineMove(bool White, Board Board, Move Move, int Depth, int ThinkingTime);
-        public record EngineMoveResponse(Board Board, double Score);
-        public record RequestLegalMoves(bool White, Board Board);
     }
-    public class UserQueue(string roomName, string playerID, string connectionID)
+    public class ChessHub(GameManager gameManager, QueueManager queueManager) : Hub
     {
-        public string roomName = roomName;
-        public string playerID = playerID;
-        public string ConnectionID = connectionID;
-    }
-
-    public class Game(string roomName, string player1ID, string player2ID, Board board)
-    {
-        public string RoomName { get; set; } = roomName;
-        public string[] Players { get; set; } = { player1ID, player2ID };
-        public bool[] Color { get; set; } =
-            Random.Shared.Next(2) == 0
-                ? [true, false]
-                : [false, true];
-
-        public int WhiteTime { get; set; } = 60;
-        public int BlackTime { get; set; } = 60;
-        public DateTime LastMoveTime { get; set; } = DateTime.UtcNow;
-
-        public bool Finished = false;
-        public bool Playing { get; set; } = true;
-        public Board Board { get; set; } = board;
-    }
-    public class ChessHub : Hub
-    {
-        public static List<UserQueue> queue = [];
-        public static List<Game> activeGames = [];
-
-        private static UserQueue? GetUserInQueue(string playerID)
+        // ═══════════════════════════════════════════
+        //            CONNECTION MANAGEMENT
+        // ═══════════════════════════════════════════
+        private bool GetCheckToken(out string token)
         {
-            return queue.FirstOrDefault(
-                waiter => waiter.playerID == playerID
-            );
+            token = Context.GetHttpContext()?
+               .Request.Query["token"].ToString() ?? "";
+
+            return token != "";
         }
-
-        private static Game? GetGame(string playerID)
+        public override async Task OnConnectedAsync()
         {
-            return activeGames.FirstOrDefault(
-                game => game.Players.Contains(playerID)
-            );
-        }
-
-        public async Task JoinQueue(string playerID)
-        {
-            try
+            if (GetCheckToken(out string token))
             {
-                if (queue.Count != 0)
-                {
-                    if (GetUserInQueue(playerID) != null) return;
+                var (exists, result) = await Database.CheckUserExist("userValidation", token);
 
-                    UserQueue waiter = queue[0];
-                    string joiner = Context.ConnectionId;
-                    try
-                    {
-                        await Clients.Client(joiner).SendAsync("Connected", waiter.roomName);
-                        await Clients.Client(waiter.ConnectionID).SendAsync("Connected", waiter.roomName);
-
-                        queue.RemoveAt(0);
-                        Game game = new(waiter.roomName, waiter.playerID, playerID, new Board());
-                        activeGames.Add(game);
-                        _ = StartGameTimer(game);
-                    }
-                    catch (Exception error)
-                    {
-                        Console.WriteLine(error);
-                    }
-                }
-                else
+                if (!exists)
                 {
-                    queue.Add(new UserQueue(Guid.NewGuid().ToString(), playerID, Context.ConnectionId));
+                    await Clients.Caller.SendAsync("ReceiveMessage", result?.Error ?? "An error occurred.");
+                    Context.Abort();
+                    return;
                 }
+
+                Context.Items["token"] = token;
+
+                await base.OnConnectedAsync();
             }
-            catch (Exception error)
+            else
             {
-                Console.WriteLine(error);
+                await Clients.Caller.SendAsync("ReceiveMessage", "No token provided.");
+                Context.Abort();
+                return;
             }
         }
 
-        public async Task LeaveQueue(string playerID)
+        public override async Task OnDisconnectedAsync(Exception? exception)
         {
-            queue.RemoveAll(user => user.playerID == playerID);
-        }
-
-        public Task<Game?> LoadGame(string playerID)
-        {
-            return Task.FromResult(GetGame(playerID));
-        }
-
-        public async Task RejoinGroup(string playerID)
-        {
-            try
+            if (GetCheckToken(out string token))
             {
-                string sender = Context.ConnectionId;
-                Game? game = GetGame(playerID);
+                Queue? inQueue = queueManager.GetQueue(token);
+                if (inQueue != null)
+                    queueManager.Queues.Remove(inQueue);
 
+                Game? game = gameManager.GetGameByToken(token);
                 if (game != null)
-                    await Groups.AddToGroupAsync(sender, game.RoomName);
+                    await Groups.RemoveFromGroupAsync(game.GameId, Context.ConnectionId);
             }
-            catch (Exception e)
+            else
             {
-                Console.WriteLine(e);
+                await Clients.Caller.SendAsync("ReceiveMessage", "No token provided.");
             }
+
+            await Clients.Caller.SendAsync("ReceiveMessage", "Disconnected from the server.");
+
+            await base.OnDisconnectedAsync(exception);
         }
 
-        public async Task SendMove(Board board, string gameID, string playerID)
+        // ═══════════════════════════════════════════
+        //               LOBBY MANAGEMENT
+        // ═══════════════════════════════════════════
+        public async Task<bool> Queue(string token)
         {
-            try
-            {
-                Game? game = GetGame(playerID);
-
-                if (game != null)
-                {
-                    if (game.Color[Array.IndexOf(game.Players, playerID)] == game.Playing)
-                    {
-                        game.Board = board;
-                        game.Playing = !game.Playing;
-                    }
-                    else return;
-                }
-
-                await Clients.OthersInGroup(gameID).SendAsync("GetMoves", game);
-            }
-            catch (Exception error)
-            {
-                Console.WriteLine(error);
-            }
+            return await queueManager.HandleQueue(Context.ConnectionId, token);
         }
 
-        private async Task StartGameTimer(Game game)
+        // ═══════════════════════════════════════════
+        //              REJOIN MANAGEMENT
+        // ═══════════════════════════════════════════
+        public async Task Rejoin()
         {
-            while (!game.Finished)
+            string token = Context.Items["token"] as string ?? "";
+
+            Game? game = gameManager.RejoinGame(Context.ConnectionId, token);
+
+            if (game != null)
             {
-                await Task.Delay(1000);
-
-                double remaining = game.Playing
-                    ? game.WhiteTime -= 1
-                    : game.BlackTime -= 1;
-
-                if (remaining <= 0)
-                {
-                    game.Finished = true;
-
-                    Console.WriteLine(game.RoomName);
-
-                    await Clients.Group(game.RoomName)
-                        .SendAsync("TimeOut", game.Playing);
-
-                    break;
-                }
+                await Clients.Caller.SendAsync("Join", game);
             }
         }
+
+        // ═══════════════════════════════════════════
+        //               GAME MANAGEMENT
+        // ═══════════════════════════════════════════
+
+        //public void ???
+
+        // ═══════════════════════════════════════════
+        //       AN EMPTY VOID JUST LIKE MY SOUL
+        // ═══════════════════════════════════════════
+    }
+
+    public static class EndpointMappings
+    {
+        public static void MapChessEndpoints(this IEndpointRouteBuilder app)
+        {
+            app.MapGet("/Status", () =>
+            {
+                return Results.Ok("Chessical API is running!");
+
+            });
+            app.MapPost("/EngineMove", async (EngineRequest request) =>
+            {
+                Board newBoard = request.Board.MovePiece(request.Move);
+                var (madeMove, move, engineBoard, score) =
+                    await GeneralGameplayManager.EngineMove(
+                        request.White,
+                        newBoard,
+                        request.Depth,
+                        request.ThinkTime
+                    );
+
+                if (double.IsInfinity(score))
+                    score = 0;
+
+                return Results.Ok(new
+                {
+                    MadeMove = madeMove,
+                    Move = move,
+                    NewBoard = engineBoard,
+                    Score = score
+                });
+            });
+
+            app.MapPost("/LegalMoves", (LegalMovesRequest request) =>
+            {
+                return Results.Ok(GeneralGameplayManager.GetLegalMoves(request.White, request.Board));
+            });
+
+            app.MapHub<ChessHub>("/chessHub");
+        }
+
+        public record EngineRequest(bool White, Board Board, Move Move, int Depth, int ThinkTime);
+        public record LegalMovesRequest(bool White, Board Board);
     }
 }

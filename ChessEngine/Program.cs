@@ -14,32 +14,32 @@
         {
             return $"{SquareToString(move.start)} -> {SquareToString(move.end)}";
         }
-        static void Main()
-        {
-            Console.WriteLine("started");
-            Board board = new();
+        //static void Main()
+        //{
+        //    Console.WriteLine("started");
+        //    Board board = new();
 
-            (Move? move, _) = Calculate.Board(true, board, 5, 5);
-            //if (move == null) return;
-            //Console.WriteLine($"White: " + MoveToString(move.Value));
+        //    (Move? move, _) = Calculate.Board(true, board, 5, 5);
+        //    //if (move == null) return;
+        //    //Console.WriteLine($"White: " + MoveToString(move.Value));
 
-            //while (true)
-            //{
-            //    (Move? move, _) = Calculate.Board(true, board, 5, 5);
-            //    if (move == null) break;
+        //    //while (true)
+        //    //{
+        //    //    (Move? move, _) = Calculate.Board(true, board, 5, 5);
+        //    //    if (move == null) break;
 
-            //    board = board.MovePiece(move.Value);
-            //    Console.WriteLine($"White: " + MoveToString(move.Value));
+        //    //    board = board.MovePiece(move.Value);
+        //    //    Console.WriteLine($"White: " + MoveToString(move.Value));
 
-            //    (move, _) = Calculate.Board(false, board, 5, 5);
-            //    if (move == null) break;
+        //    //    (move, _) = Calculate.Board(false, board, 5, 5);
+        //    //    if (move == null) break;
 
-            //    board = board.MovePiece(move.Value);
-            //    Console.WriteLine($"Black: " + MoveToString(move.Value));
-            //    Console.WriteLine("");
-            //}
-            //Console.WriteLine("done");
-        }
+        //    //    board = board.MovePiece(move.Value);
+        //    //    Console.WriteLine($"Black: " + MoveToString(move.Value));
+        //    //    Console.WriteLine("");
+        //    //}
+        //    //Console.WriteLine("done");
+        //}
 
 
 
@@ -96,17 +96,36 @@
         //    }
         //    return keyValues;
         //}
-        //static void Main()
-        //{
-        //    string text = "PPY RZPOP DZQEHLCP OPGPWZAPC OPYVE LWETUO YL ZGPC OP GPTWTRSPTO GLY KTUY NZOP. STU HPPE OLE PPY LLYGLWWPC RPPY SLLDE SPPQE PY PWVP QZFE KLW GTYOPY. OLLCZX EPDE STU KTUY TYGZPC, MPHLLCE STU HLNSEHZZCOPY YZZTE WPPDMLLC PY GPCECZFHE STU YZZTE OP RPRPGPYD OTP PPY RPMCFTVPC TYGZPCE. HTP OPKP EPVDE VLY WPKPY SPPQE OP QCPBFPYETPLYLWJDP MPRCPAPY. SPE HLNSEHZZCO GZZC OP GZWRPYOP ZAOCLNSE TD PYTRXL.";
-        //    var sorted = CountLetters(text).OrderByDescending(x => x.Value);
-        //    foreach (var item in sorted)
-        //    {
-        //        int offset = char.IsUpper(item.Key) ? 'A' : 'a';
-        //        int move = (item.Key - offset - 4 + 26) % 26;
-        //        Console.WriteLine(Decode(text, move));
-        //        Console.WriteLine("");
-        //    }
-        //}
+
+        public static char[] EncryptXor(string input, string key)
+        {
+            char[] output = new char[input.Length];
+            for (int i = 0; i < input.Length; i++)
+            {
+                output[i] = (char)(input[i] ^ key[i % key.Length]);
+            }
+            return output;
+        }
+
+        static void Main()
+        {
+            char[] encrypted = EncryptXor("HOI", "K");
+
+            foreach (char c in encrypted)
+            {
+                Console.Write((int)c);
+            }
+
+            Console.WriteLine("");
+
+            char[] decrypted = EncryptXor(new string(encrypted), "K");
+
+            foreach (char c in decrypted)
+            {
+                Console.Write(char.Parse(c.ToString()));
+            }
+
+            Console.WriteLine("");
+        }
     }
 }

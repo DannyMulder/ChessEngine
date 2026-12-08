@@ -1,6 +1,6 @@
 ﻿namespace ChessEngine
 {
-    public record struct Move(int start, int end, int piece)
+    public record struct Move(int start=0, int end=0, int piece=0)
     {
         public int start = start;
         public int end = end;

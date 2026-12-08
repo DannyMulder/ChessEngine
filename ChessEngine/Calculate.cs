@@ -6,7 +6,7 @@ namespace ChessEngine
     public class Calculate
     {
         public static int nodes = 0;
-        public static (Move?, double) Board(bool white, Board board, int depth = 1, int thinkTimeInSeconds = 3)
+        public static (Move? move, double score) Board(bool white, Board board, int depth = 1, int thinkTimeInSeconds = 3)
         {
             Move? bestMove = null;
             double bestScore = 0;
