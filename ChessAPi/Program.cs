@@ -22,10 +22,17 @@ namespace ChessAPi
                 });
             });
 
+            builder.Services.AddSignalR()
+                .AddJsonProtocol(options =>
+                {
+                    options.PayloadSerializerOptions.IncludeFields = true;
+                    options.PayloadSerializerOptions.NumberHandling =
+                        System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString;
+                });
+
             builder.Services.ConfigureHttpJsonOptions(options =>
             {
                 options.SerializerOptions.IncludeFields = true;
-
                 options.SerializerOptions.NumberHandling =
                     System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString;
             });
@@ -148,6 +155,7 @@ namespace ChessAPi
                 return Results.Ok("Chessical API is running!");
 
             });
+
             app.MapPost("/EngineMove", async (EngineRequest request) =>
             {
                 Board newBoard = request.Board.MovePiece(request.Move);
