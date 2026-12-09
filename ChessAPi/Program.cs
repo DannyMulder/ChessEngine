@@ -33,8 +33,10 @@ namespace ChessAPi
             builder.Services.ConfigureHttpJsonOptions(options =>
             {
                 options.SerializerOptions.IncludeFields = true;
+
                 options.SerializerOptions.NumberHandling =
-                    System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString;
+                    System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString |
+                    System.Text.Json.Serialization.JsonNumberHandling.WriteAsString;
             });
 
             builder.Services.AddSignalR();
@@ -97,10 +99,6 @@ namespace ChessAPi
                 Queue? inQueue = queueManager.GetQueue(token);
                 if (inQueue != null)
                     queueManager.Queues.Remove(inQueue);
-
-                Game? game = gameManager.GetGameByToken(token);
-                if (game != null)
-                    await Groups.RemoveFromGroupAsync(game.GameId, Context.ConnectionId);
             }
             else
             {
@@ -158,23 +156,19 @@ namespace ChessAPi
 
             app.MapPost("/EngineMove", async (EngineRequest request) =>
             {
-                Board newBoard = request.Board.MovePiece(request.Move);
                 var (madeMove, move, engineBoard, score) =
                     await GeneralGameplayManager.EngineMove(
                         request.White,
-                        newBoard,
+                        request.Board,
                         request.Depth,
                         request.ThinkTime
                     );
-
-                if (double.IsInfinity(score))
-                    score = 0;
 
                 return Results.Ok(new
                 {
                     MadeMove = madeMove,
                     Move = move,
-                    NewBoard = engineBoard,
+                    NewBoard = madeMove ? engineBoard : request.Board,
                     Score = score
                 });
             });
@@ -184,10 +178,16 @@ namespace ChessAPi
                 return Results.Ok(GeneralGameplayManager.GetLegalMoves(request.White, request.Board));
             });
 
+            app.MapPost("/UpdateBoard", (UpdateBoardRequest request) =>
+            {
+                return Results.Ok(request.Board.MovePiece(request.Move));
+            });
+
             app.MapHub<ChessHub>("/chessHub");
         }
 
-        public record EngineRequest(bool White, Board Board, Move Move, int Depth, int ThinkTime);
+        public record EngineRequest(bool White, Board Board, int Depth, int ThinkTime);
         public record LegalMovesRequest(bool White, Board Board);
+        public record UpdateBoardRequest(Board Board, Move Move);
     }
 }
