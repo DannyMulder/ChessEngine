@@ -72,6 +72,14 @@ namespace ChessAPi
             return token != "";
         }
 
+        public async Task TestConnection()
+        {
+            await Clients.Caller.SendAsync(
+                "ReceiveMessage",
+                "TEST: De nieuwste ChessHub-code wordt uitgevoerd!"
+            );
+        }
+
         private static readonly JsonSerializerOptions JsonOptions = new()
         {
             IncludeFields = true,
