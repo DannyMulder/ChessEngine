@@ -26,8 +26,10 @@ namespace ChessAPi
                 .AddJsonProtocol(options =>
                 {
                     options.PayloadSerializerOptions.IncludeFields = true;
+
                     options.PayloadSerializerOptions.NumberHandling =
-                        System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString;
+                        System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString |
+                        System.Text.Json.Serialization.JsonNumberHandling.WriteAsString;
                 });
 
             builder.Services.ConfigureHttpJsonOptions(options =>
