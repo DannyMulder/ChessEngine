@@ -12,7 +12,7 @@
 
         public static string MoveToString(Move move)
         {
-            return $"{SquareToString(move.start)} -> {SquareToString(move.end)}";
+            return $"{SquareToString(move.Start)} -> {SquareToString(move.End)}";
         }
         //static void Main()
         //{

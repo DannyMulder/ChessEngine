@@ -75,7 +75,7 @@ namespace ChessEngine
         {
             int[] ordering = white ? whiteOrdering : blackOrdering;
 
-            return ordering[move.end] - ordering[move.start];
+            return ordering[move.End] - ordering[move.Start];
         }
 
         public static double Board(bool white, Board board)

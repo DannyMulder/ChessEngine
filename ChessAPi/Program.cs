@@ -129,7 +129,7 @@ namespace ChessAPi
 
             if (game != null)
             {
-                await Clients.Caller.SendAsync("Join", game);
+                await Clients.Caller.SendAsync("Join", new PublicGameInfo(game, token));
             }
         }
 
@@ -137,7 +137,49 @@ namespace ChessAPi
         //               GAME MANAGEMENT
         // ═══════════════════════════════════════════
 
-        //public void ???
+        public async Task SendMove(Move move)
+        {
+            string token = Context.Items["token"] as string ?? "";
+
+            Game? game = gameManager.GetGameByToken(token);
+
+            if (game != null)
+            {
+                // Check if the move is valid
+                if (!Calculate.GetAllMoves(game.WhiteToMove, game.Board).Exists(_move => _move == move))
+                {
+                    await Clients.Caller.SendAsync("ReceiveMessage", "Not a valid move.");
+                    return;
+                }
+
+                // Check if it's the player's turn
+                if (game.WhiteToMove && game.White.Data.Token == token)
+                {
+                    game.WhiteToMove = false;
+                    game.White.Time -= game.LastMoveAt - DateTime.UtcNow;
+                }
+                else if (!game.WhiteToMove && game.Black.Data.Token == token)
+                {
+                    game.WhiteToMove = true;
+                    game.Black.Time -= game.LastMoveAt - DateTime.UtcNow;
+                }
+                else
+                {
+                    await Clients.Caller.SendAsync("ReceiveMessage", "It's not your turn.");
+                    return;
+                }
+
+                // Update board
+                game.Board = game.Board.MovePiece(move);
+
+                // Return the game to the group
+                await Clients.Group(game.GameId).SendAsync("ReceiveGame", new PublicGameInfo(game, token));
+            }
+            else
+            {
+                await Clients.Caller.SendAsync("ReceiveMessage", "This is not your game.");
+            }
+        }
 
         // ═══════════════════════════════════════════
         //       AN EMPTY VOID JUST LIKE MY SOUL

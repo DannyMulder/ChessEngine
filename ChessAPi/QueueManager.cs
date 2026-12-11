@@ -51,9 +51,6 @@ namespace ChessAPi
 
             gameManager.Add(game);
 
-            await hub.Groups.AddToGroupAsync(queue1.ConnectionId, gameId);
-            await hub.Groups.AddToGroupAsync(queue2.ConnectionId, gameId);
-
             await hub.Clients.Client(queue1.ConnectionId)
                 .SendAsync("GameStarted", gameId, true);
 

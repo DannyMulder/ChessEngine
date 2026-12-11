@@ -1,11 +1,6 @@
 ﻿namespace ChessEngine
 {
-    public record struct Move(int start=0, int end=0, int piece=0)
-    {
-        public int start = start;
-        public int end = end;
-        public int piece = piece;
-    }
+    public record struct Move(int Start = 0, int End = 0, int Piece = 0);
 
     public struct Board()
     {
@@ -35,10 +30,10 @@
         {
             Board b = this;
 
-            ulong startMask = 1UL << move.start;
-            ulong endMask = 1UL << move.end;
+            ulong startMask = 1UL << move.Start;
+            ulong endMask = 1UL << move.End;
 
-            switch (move.piece < 6 ? 6 : 0)
+            switch (move.Piece < 6 ? 6 : 0)
             {
                 case 0:
                     if ((b.whitePawns & endMask) != 0) b.whitePawns ^= endMask;
@@ -59,7 +54,7 @@
                     break;
             }
 
-            switch (move.piece)
+            switch (move.Piece)
             {
                 case 0: b.whitePawns ^= startMask | endMask; break;
                 case 1: b.whiteKnights ^= startMask | endMask; break;
@@ -75,7 +70,7 @@
                 case 11: b.blackKing ^= startMask | endMask; break;
 
                 default:
-                    throw new ArgumentOutOfRangeException(nameof(move.piece));
+                    throw new ArgumentOutOfRangeException(nameof(move.Piece));
             }
             return b;
         }

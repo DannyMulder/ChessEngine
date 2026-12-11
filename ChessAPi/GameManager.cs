@@ -10,19 +10,48 @@ namespace ChessAPi
         public TimeSpan Time { get; set; } = time;
     }
 
-    public class Game(string gameId, UserData player1, UserData player2)
+    public class PublicPlayer(PLayer player)
     {
-        private static readonly bool player1IsWhite = Random.Shared.Next(2) == 0;
+        public string Username { get; set; } = player.Data.Username;
+        public int Elo { get; set; } = player.Data.Elo;
+        public TimeSpan Time { get; set; } = player.Time;
+    }
 
-        public string GameId { get; set; } = gameId; // roomId
+    public class Game
+    {
+        public string GameId { get; set; }
 
-        public PLayer White { get; set; } = new(player1IsWhite ? player1 : player2, new TimeSpan(10, 0, 0));
-        public PLayer Black { get; set; } = new(player1IsWhite ? player2 : player1, new TimeSpan(10, 0, 0));
+        public PLayer White { get; set; }
+        public PLayer Black { get; set; }
 
         public bool WhiteToMove { get; set; } = true;
         public DateTime LastMoveAt { get; set; } = DateTime.UtcNow;
-
         public Board Board { get; set; } = new Board();
+
+        public Game(string gameId, UserData player1, UserData player2)
+        {
+            GameId = gameId;
+
+            bool player1IsWhite = Random.Shared.Next(2) == 0;
+
+            White = new PLayer(
+                player1IsWhite ? player1 : player2,
+                TimeSpan.FromMinutes(10));
+
+            Black = new PLayer(
+                player1IsWhite ? player2 : player1,
+                TimeSpan.FromMinutes(10));
+        }
+    }
+
+    public class PublicGameInfo(Game game, string token) // Should be used to send game information to clients without exposing sensitive data
+    {
+        public string GameId { get; set; } = game.GameId;
+        public PublicPlayer White { get; set; } = new PublicPlayer(game.White);
+        public PublicPlayer Black { get; set; } = new PublicPlayer(game.Black);
+        public bool WhiteToMove { get; set; } = game.WhiteToMove;
+        public Board Board { get; set; } = game.Board;
+        public bool IsWhite { get; set; } = game.White.Data.Token == token;
     }
 
     public class GameManager(
