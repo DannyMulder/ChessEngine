@@ -198,6 +198,59 @@ namespace ChessAPi
             }
         }
 
+        public enum GameEndReason
+        {
+            None = 0,
+
+            // Winst / Verlies (Decisive)
+            Checkmate,              // Schaakmat
+            Resignation,            // Opgave
+            Timeout,                // Door de vlag gegaan (tijd op)
+            Abandonment,            // Verbinding verbroken en niet op tijd teruggekomen
+
+            // Remise (Draws)
+            DrawByAgreement,        // Remise overeengekomen
+            Stalemate,              // Pat (geen geldige zetten meer, maar niet schaak)
+            InsufficientMaterial,   // Onvoldoende materiaal om mat te zetten (bijv. Koning tegen Koning)
+            ThreefoldRepetition,    // Drie keer dezelfde stelling
+            FiftyMoveRule,          // 50 zetten zonder slagzet of pionzet
+            TimeoutVsInsufficientMaterial // Tijd is op, maar de tegenstander heeft niet genoeg stukken om mat te zetten
+        }
+
+
+        public async Task Resign() {
+            string token = Context.Items["token"] as string ?? "";
+        
+            Game? game = gameManager.GetGameByToken(token);
+
+            if (game != null) {
+                bool color = game.White.Data.Token != token;
+                await Client.Group(game.GameId).SendAsync("GameEnded", new { Message = $"{color} won by resignation", Winner = color, Reason = "Resignation" });
+                gameManager.Remove(game);
+            }
+        }
+
+        public async Task Draw() {
+            string token = Clients.Items["token"] as string ?? "";
+
+            Game? game = gameManager.GetGameByToken(token);
+
+            if (game != null) {
+                Clients.OthersInGroup(game.GameId).SendAsync("DrawOffered");
+            }
+        }
+
+        public async Task RespondToDraw(bool accepted) {
+            string token = Client.Items["token"] as string ?? "";
+
+            Game? game = gameManager.GetGameByToken(token);
+
+            if (game != null) {
+                if (accepted) {
+                    await Clients.Group(game.GameId).SendAsync("GameEnded", new { Message = "Draw by agreement", Winner = null, Reason = "Remise" });
+                }
+        }
+
         // ═══════════════════════════════════════════
         //       AN EMPTY VOID JUST LIKE MY SOUL
         // ═══════════════════════════════════════════
