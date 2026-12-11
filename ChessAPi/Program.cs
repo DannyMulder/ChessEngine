@@ -1,5 +1,6 @@
 using ChessEngine;
 using Microsoft.AspNetCore.SignalR;
+using System.ComponentModel;
 
 namespace ChessAPi
 {
@@ -158,12 +159,10 @@ namespace ChessAPi
                 if (game.WhiteToMove && game.White.Data.Token == token)
                 {
                     game.WhiteToMove = false;
-                    game.White.Time -= game.LastMoveAt - DateTime.UtcNow;
                 }
                 else if (!game.WhiteToMove && game.Black.Data.Token == token)
                 {
                     game.WhiteToMove = true;
-                    game.Black.Time -= game.LastMoveAt - DateTime.UtcNow;
                 }
                 else
                 {
@@ -171,11 +170,26 @@ namespace ChessAPi
                     return;
                 }
 
+                //DateTime now = DateTime.UtcNow;
+                //TimeSpan elapsed = now - game.LastMoveAt;
+
+                //if (isWhite)
+                //    game.White.Time -= elapsed;
+                //else
+                //    game.Black.Time -= elapsed;
+
+                //game.LastMoveAt = now;
+
                 // Update board
                 game.Board = game.Board.MovePiece(move);
 
                 // Return the game to the group
-                await Clients.Group(game.GameId).SendAsync("ReceiveGame", new PublicGameInfo(game, token));
+
+                var caller = new PublicGameInfo(game, token);
+                var senders = new PublicGameInfo(game, caller.IsWhite ? game.Black.Data.Token : game.White.Data.Token);
+
+                await Clients.Caller.SendAsync("ReceiveGame", caller);
+                await Clients.OthersInGroup(game.GameId).SendAsync("ReceiveGame", senders);
             }
             else
             {

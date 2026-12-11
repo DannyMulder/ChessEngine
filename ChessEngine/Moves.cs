@@ -70,7 +70,7 @@
                 case 11: b.blackKing ^= startMask | endMask; break;
 
                 default:
-                    throw new ArgumentOutOfRangeException(nameof(move.Piece));
+                    throw new ArgumentOutOfRangeException();
             }
             return b;
         }
