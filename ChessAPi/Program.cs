@@ -1,7 +1,6 @@
 using ChessEngine;
 using Microsoft.AspNetCore.SignalR;
-using System.Text.Json;
-using System.Text.Json.Serialization;
+using System.ComponentModel;
 
 namespace ChessAPi
 {
@@ -71,83 +70,30 @@ namespace ChessAPi
 
             return token != "";
         }
-
-        public async Task TestConnection()
-        {
-            await Clients.Caller.SendAsync(
-                "ReceiveMessage",
-                "TEST: De nieuwste ChessHub-code wordt uitgevoerd!"
-            );
-        }
-
-        private static readonly JsonSerializerOptions JsonOptions = new()
-        {
-            IncludeFields = true,
-            NumberHandling =
-        JsonNumberHandling.AllowReadingFromString |
-        JsonNumberHandling.WriteAsString
-        };
-        //public override async Task OnConnectedAsync()
-        //{
-        //    if (GetCheckToken(out string token))
-        //    {
-        //        var (exists, result) = await Database.CheckUserExist("userValidation", token);
-
-        //        if (!exists)
-        //        {
-        //            await Clients.Caller.SendAsync("ReceiveMessage", result?.Error ?? "An error occurred.");
-        //            Context.Abort();
-        //            return;
-        //        }
-
-        //        Context.Items["token"] = token;
-
-        //        await Clients.Caller.SendAsync("ReceiveMessage", JsonSerializer.Serialize(new Board(), JsonOptions));
-
-        //        await base.OnConnectedAsync();
-        //    }
-        //    else
-        //    {
-        //        await Clients.Caller.SendAsync("ReceiveMessage", "No token provided.");
-        //        Context.Abort();
-        //        return;
-        //    }
-        //}
-
         public override async Task OnConnectedAsync()
         {
-            await Clients.Caller.SendAsync("ReceiveMessage", "STEP 1: OnConnectedAsync reached.");
-
             if (GetCheckToken(out string token))
             {
-                await Clients.Caller.SendAsync("ReceiveMessage", "STEP 2: Token found.");
-
                 var (exists, result) = await Database.CheckUserExist("userValidation", token);
 
                 if (!exists)
                 {
-                    await Clients.Caller.SendAsync("ReceiveMessage", "STEP 3: User does not exist.");
+                    await Clients.Caller.SendAsync("ReceiveMessage", result?.Error ?? "An error occurred.");
                     Context.Abort();
                     return;
                 }
 
-                await Clients.Caller.SendAsync("ReceiveMessage", "STEP 4: User validated.");
-
                 Context.Items["token"] = token;
 
-                await Clients.Caller.SendAsync(
-                    "ReceiveMessage",
-                    JsonSerializer.Serialize(new Board(), JsonOptions)
-                );
+
+                await base.OnConnectedAsync();
             }
             else
             {
-                await Clients.Caller.SendAsync("ReceiveMessage", "STEP 2: No token found.");
+                await Clients.Caller.SendAsync("ReceiveMessage", "No token provided.");
                 Context.Abort();
                 return;
             }
-
-            await base.OnConnectedAsync();
         }
 
         public override async Task OnDisconnectedAsync(Exception? exception)
