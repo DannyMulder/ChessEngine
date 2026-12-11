@@ -54,26 +54,6 @@ namespace ChessAPi
         public bool IsWhite { get; set; } = game.White.Data.Token == token;
     }
 
-    //public class PublicGameInfo // Should be used to send game information to clients without exposing sensitive data
-    //{
-    //    public string GameId { get; set; }
-    //    public PublicPlayer White { get; set; }
-    //    public PublicPlayer Black { get; set; }
-    //    public bool WhiteToMove { get; set; }
-    //    public Board Board { get; set; }
-    //    public bool IsWhite { get; set; }
-
-    //    public PublicGameInfo(Game game, string token)
-    //    {
-    //        GameId = game.GameId;
-    //        White = new PublicPlayer(game.White);
-    //        Black = new PublicPlayer(game.Black);
-    //        WhiteToMove = game.WhiteToMove;
-    //        Board = game.Board;
-    //        IsWhite = WhiteToMove ? game.White.Data.Token == token : game.Black.Data.Token == token;
-    //    }
-    //}
-
     public class GameManager(
         IHubContext<ChessHub> hub
     )

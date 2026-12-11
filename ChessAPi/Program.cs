@@ -1,6 +1,7 @@
 using ChessEngine;
 using Microsoft.AspNetCore.SignalR;
-using System.ComponentModel;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace ChessAPi
 {
@@ -70,6 +71,14 @@ namespace ChessAPi
 
             return token != "";
         }
+
+        private static readonly JsonSerializerOptions JsonOptions = new()
+        {
+            IncludeFields = true,
+            NumberHandling =
+        JsonNumberHandling.AllowReadingFromString |
+        JsonNumberHandling.WriteAsString
+        };
         public override async Task OnConnectedAsync()
         {
             if (GetCheckToken(out string token))
@@ -84,6 +93,8 @@ namespace ChessAPi
                 }
 
                 Context.Items["token"] = token;
+
+                await Clients.Caller.SendAsync("ReceiveMessage", JsonSerializer.Serialize(new Board(), JsonOptions));
 
                 await base.OnConnectedAsync();
             }
