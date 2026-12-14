@@ -1,4 +1,7 @@
-﻿namespace ChessEngine
+﻿using System.Security.Cryptography;
+using System.Text;
+
+namespace ChessEngine
 {
     public class Program
     {
@@ -97,35 +100,31 @@
         //    return keyValues;
         //}
 
-        public static char[] EncryptXor(string input, string key)
+        //public static char[] EncryptXor(string input, string key)
+        //{
+        //    char[] output = new char[input.Length];
+        //    for (int i = 0; i < input.Length; i++)
+        //    {
+        //        output[i] = (char)(input[i] ^ key[i % key.Length]);
+        //    }
+        //    return output;
+        //}
+
+        public static void Main()
         {
-            char[] output = new char[input.Length];
-            for (int i = 0; i < input.Length; i++)
-            {
-                output[i] = (char)(input[i] ^ key[i % key.Length]);
-            }
-            return output;
-        }
+            string[] wordList = [];
+            string[] hashList = [];
 
-        static void Main()
-        {
-            char[] encrypted = EncryptXor("HOI", "K");
-
-            foreach (char c in encrypted)
-            {
-                Console.Write((int)c);
-            }
-
-            Console.WriteLine("");
-
-            char[] decrypted = EncryptXor(new string(encrypted), "K");
-
-            foreach (char c in decrypted)
-            {
-                Console.Write(char.Parse(c.ToString()));
-            }
-
-            Console.WriteLine("");
+            foreach (var hash in hashList)
+                foreach (var word in hashList)
+                {
+                    byte[] newHash = MD5.HashData(Encoding.UTF8.GetBytes(word));
+                    if (hash == newHash.ToString())
+                    {
+                        Console.WriteLine(word + " is " + BitConverter.ToString(newHash));
+                        break;
+                    }
+                }
         }
     }
 }

@@ -1,6 +1,5 @@
 using ChessEngine;
 using Microsoft.AspNetCore.SignalR;
-using System.ComponentModel;
 
 namespace ChessAPi
 {
@@ -61,7 +60,7 @@ namespace ChessAPi
     public class ChessHub(GameManager gameManager, QueueManager queueManager) : Hub
     {
         // ═══════════════════════════════════════════
-        //            CONNECTION MANAGEMENT
+        //                   HELPERS
         // ═══════════════════════════════════════════
         private bool GetCheckToken(out string token)
         {
@@ -70,6 +69,28 @@ namespace ChessAPi
 
             return token != "";
         }
+
+        private bool GetGameAndToken(out Game game, out string token)
+        {
+            string _token = Context.Items["token"] as string ?? "";
+            Game? _game = gameManager.GetGameByToken(_token);
+
+            if (_game == null || _token == "")
+            {
+                game = default!;
+                token = default!;
+                return false;
+            }
+
+            game = _game;
+            token = _token;
+            return true;
+        }
+
+        // ═══════════════════════════════════════════
+        //            CONNECTION MANAGEMENT
+        // ═══════════════════════════════════════════
+
         public override async Task OnConnectedAsync()
         {
             if (GetCheckToken(out string token))
@@ -84,7 +105,7 @@ namespace ChessAPi
                 }
 
                 Context.Items["token"] = token;
-
+                Context.Items["connectionId"] = Context.ConnectionId;
 
                 await base.OnConnectedAsync();
             }
@@ -127,14 +148,12 @@ namespace ChessAPi
         // ═══════════════════════════════════════════
         public async Task Rejoin()
         {
-            string token = Context.Items["token"] as string ?? "";
+            if (!GetGameAndToken(out Game game, out string token))
+                return;
 
-            Game? game = gameManager.RejoinGame(Context.ConnectionId, token);
+            await gameManager.RejoinGame(game, Context.ConnectionId, token);
 
-            if (game != null)
-            {
-                await Clients.Caller.SendAsync("Join", new PublicGameInfo(game, token));
-            }
+            await Clients.Caller.SendAsync("Join", new PublicGameInfo(game, token));
         }
 
         // ═══════════════════════════════════════════
@@ -143,59 +162,60 @@ namespace ChessAPi
 
         public async Task SendMove(Move move)
         {
-            string token = Context.Items["token"] as string ?? "";
-
-            Game? game = gameManager.GetGameByToken(token);
-
-            if (game != null)
+            // Check if its the clients game
+            if (!GetGameAndToken(out Game game, out string token))
             {
-                // Check if the move is valid
-                if (!Calculate.GetAllMoves(game.WhiteToMove, game.Board).Exists(_move => _move == move))
-                {
-                    await Clients.Caller.SendAsync("ReceiveMessage", "Not a valid move.");
-                    return;
-                }
+                await Clients.Caller.SendAsync("ReceiveMessage", "This is not your game.");
+                return;
+            }
 
-                // Check if it's the player's turn
-                if (game.WhiteToMove && game.White.Data.Token == token)
+            // Check if it's the player's turn
+            if (game.Clock.WhiteToMove && game.White.Data.Token != token || !game.Clock.WhiteToMove && game.Black.Data.Token != token)
+            {
+                await Clients.Caller.SendAsync("ReceiveMessage", "It's not your turn.");
+                return;
+            }
+
+            // Check for timeout
+            if (game.Clock.UpdateTime() <= TimeSpan.Zero)
+            {
+                await Clients.Group(game.GameId).SendAsync("GameEnded", new GameEnded($"{(!game.Clock.WhiteToMove ? "white" : "black")} won by timeout", !game.Clock.WhiteToMove, GameEndReason.Timeout));
+                return;
+            }
+
+            // Check if the move is valid
+            if (!Calculate.GetAllMoves(game.Clock.WhiteToMove, game.Board).Exists(_move => _move == move))
+            {
+                await Clients.Caller.SendAsync("ReceiveMessage", "Not a valid move.");
+                return;
+            }
+
+            // Update board
+            game.Board = game.Board.MovePiece(move);
+
+            // Check for checkmate or pat
+            if (Calculate.GetAllMoves(!game.Clock.WhiteToMove, game.Board).Count == 0) // Opponent
+            {
+                if (Calculate.IsSquareAttacked(!game.Clock.WhiteToMove, game.Board)) // Opponent
                 {
-                    game.WhiteToMove = false;
-                }
-                else if (!game.WhiteToMove && game.Black.Data.Token == token)
-                {
-                    game.WhiteToMove = true;
+                    bool color = game.Clock.WhiteToMove;
+                    await Clients.Group(game.GameId).SendAsync("GameEnded", new GameEnded($"{(color ? "white" : "black")} won by checkmate", color, GameEndReason.Checkmate));
                 }
                 else
                 {
-                    await Clients.Caller.SendAsync("ReceiveMessage", "It's not your turn.");
-                    return;
+                    await Clients.Group(game.GameId).SendAsync("GameEnded", new GameEnded($"Draw by stalemate", null, GameEndReason.Stalemate));
                 }
-
-                //DateTime now = DateTime.UtcNow;
-                //TimeSpan elapsed = now - game.LastMoveAt;
-
-                //if (isWhite)
-                //    game.White.Time -= elapsed;
-                //else
-                //    game.Black.Time -= elapsed;
-
-                //game.LastMoveAt = now;
-
-                // Update board
-                game.Board = game.Board.MovePiece(move);
-
-                // Return the game to the group
-
-                var caller = new PublicGameInfo(game, token);
-                var senders = new PublicGameInfo(game, caller.IsWhite ? game.Black.Data.Token : game.White.Data.Token);
-
-                await Clients.Caller.SendAsync("ReceiveGame", caller);
-                await Clients.OthersInGroup(game.GameId).SendAsync("ReceiveGame", senders);
             }
-            else
-            {
-                await Clients.Caller.SendAsync("ReceiveMessage", "This is not your game.");
-            }
+
+            // Switch Side
+            game.Clock.WhiteToMove = !game.Clock.WhiteToMove;
+
+            // Return the game to the group
+            var caller = new PublicGameInfo(game, token);
+            var senders = new PublicGameInfo(game, caller.IsWhite ? game.Black.Data.Token : game.White.Data.Token);
+
+            await Clients.Caller.SendAsync("ReceiveGame", caller);
+            await Clients.OthersInGroup(game.GameId).SendAsync("ReceiveGame", senders);
         }
 
         public enum GameEndReason
@@ -217,38 +237,42 @@ namespace ChessAPi
             TimeoutVsInsufficientMaterial // Tijd is op, maar de tegenstander heeft niet genoeg stukken om mat te zetten
         }
 
+        public record GameEnded(string Message, bool? Winner, GameEndReason Reason);
 
-        public async Task Resign() {
-            string token = Context.Items["token"] as string ?? "";
-        
-            Game? game = gameManager.GetGameByToken(token);
+        public async Task Resign()
+        {
+            if (!GetGameAndToken(out Game game, out string token))
+                return;
 
-            if (game != null) {
-                bool color = game.White.Data.Token != token;
-                await Client.Group(game.GameId).SendAsync("GameEnded", new { Message = $"{color} won by resignation", Winner = color, Reason = "Resignation" });
-                gameManager.Remove(game);
-            }
+            bool color = game.White.Data.Token != token;
+            await Clients.Group(game.GameId).SendAsync("GameEnded", new GameEnded($"{(color ? "white" : "black")} won by resignation", color, GameEndReason.Resignation));
+            gameManager.Remove(game);
         }
 
-        public async Task Draw() {
-            string token = Clients.Items["token"] as string ?? "";
+        public async Task Draw()
+        {
+            if (!GetGameAndToken(out Game game, out string token))
+                return;
 
-            Game? game = gameManager.GetGameByToken(token);
+            if (game.DrawOfferedByUserToken != null) return;
 
-            if (game != null) {
-                Clients.OthersInGroup(game.GameId).SendAsync("DrawOffered");
-            }
+            await Clients.OthersInGroup(game.GameId).SendAsync("DrawOffered");
         }
 
-        public async Task RespondToDraw(bool accepted) {
-            string token = Client.Items["token"] as string ?? "";
+        public async Task RespondToDraw(bool accepted)
+        {
+            if (!GetGameAndToken(out Game game, out _))
+                return;
 
-            Game? game = gameManager.GetGameByToken(token);
-
-            if (game != null) {
-                if (accepted) {
-                    await Clients.Group(game.GameId).SendAsync("GameEnded", new { Message = "Draw by agreement", Winner = null, Reason = "Remise" });
-                }
+            if (accepted)
+            {
+                await Clients.Group(game.GameId).SendAsync("GameEnded", new GameEnded("Draw by agreement", null, GameEndReason.DrawByAgreement));
+            }
+            else
+            {
+                game.DrawOfferedByUserToken = null;
+                await Clients.Group(game.GameId).SendAsync("CancelDraw");
+            }
         }
 
         // ═══════════════════════════════════════════
