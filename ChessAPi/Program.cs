@@ -212,6 +212,7 @@ namespace ChessAPi
             }
 
             // Update board
+            game.LastMove = move;
             game.Board = game.Board.MovePiece(move);
 
             // Check for checkmate or pat
@@ -248,8 +249,8 @@ namespace ChessAPi
             var caller = new PublicGameInfo(game, token);
             var senders = new PublicGameInfo(game, caller.IsWhite ? game.Black.Data.Token : game.White.Data.Token);
 
-            await Clients.Caller.SendAsync("ReceiveGame", caller, move);
-            await Clients.OthersInGroup(game.GameId).SendAsync("ReceiveGame", senders, move);
+            await Clients.Caller.SendAsync("ReceiveGame", caller);
+            await Clients.OthersInGroup(game.GameId).SendAsync("ReceiveGame", senders);
         }
 
         public async Task Resign()

@@ -68,6 +68,7 @@ namespace ChessAPi
 
         public GameClock Clock { get; set; } = new GameClock();
         public Board Board { get; set; } = new Board();
+        public Move LastMove { get; set; }
 
         public string? DrawOfferedByUserToken { get; set; }
 
