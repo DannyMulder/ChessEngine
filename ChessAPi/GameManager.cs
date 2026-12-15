@@ -1,8 +1,5 @@
 ﻿using ChessEngine;
 using Microsoft.AspNetCore.SignalR;
-using System.Diagnostics;
-using System.Drawing;
-using static ChessAPi.ChessHub;
 
 namespace ChessAPi
 {
@@ -86,6 +83,7 @@ namespace ChessAPi
         }
     }
 
+    public record GameEnded(string Message, bool? Winner, GameEndReason Reason);
     public enum GameEndReason
     {
         None = 0,
@@ -139,10 +137,18 @@ namespace ChessAPi
                 await hub.Groups.AddToGroupAsync(connectionId, game.GameId);
             }
         }
+
+        public async Task EndGame(Game game, GameEnded matchData)
+        {
+            // Database updating (with matchData)
+
+            //
+            await hub.Clients.Group(game.GameId).SendAsync("GameEnded", matchData.Message);
+            Remove(game);
+        }
     }
 
     public class GameMonitor(
-        IHubContext<ChessHub> hub,
         GameManager gameManager
     ) : BackgroundService
     {
@@ -155,15 +161,13 @@ namespace ChessAPi
                     if (!game.Clock.IsExpired())
                         continue;
 
-                    await hub.Clients.Group(game.GameId).SendAsync(
-                        "GameEnded",
+                    _ = gameManager.EndGame(
+                        game,
                         new GameEnded(
-                            $"{!game.Clock.WhiteToMove} won by timeout",
+                            $"{(!game.Clock.WhiteToMove ? "white" : "black")} won by timeout",
                             !game.Clock.WhiteToMove,
                             GameEndReason.Timeout
-                        ),
-                        stoppingToken
-                    );
+                        ));
 
                     gameManager.ActiveGames.Remove(game);
                 }

@@ -167,7 +167,6 @@ namespace ChessAPi
         // ═══════════════════════════════════════════
         //               GAME MANAGEMENT
         // ═══════════════════════════════════════════
-
         public async Task SendMove(Move move)
         {
             // Check if its the clients game
@@ -187,7 +186,7 @@ namespace ChessAPi
             // Check for timeout
             if (game.Clock.UpdateTime() <= TimeSpan.Zero)
             {
-                await Clients.Group(game.GameId).SendAsync("GameEnded", new GameEnded($"{(!game.Clock.WhiteToMove ? "white" : "black")} won by timeout", !game.Clock.WhiteToMove, GameEndReason.Timeout));
+                await gameManager.EndGame(game, new GameEnded($"{(!game.Clock.WhiteToMove ? "white" : "black")} won by timeout", !game.Clock.WhiteToMove, GameEndReason.Timeout));
                 return;
             }
 
@@ -207,16 +206,28 @@ namespace ChessAPi
                 if (Calculate.IsSquareAttacked(!game.Clock.WhiteToMove, game.Board)) // Opponent
                 {
                     bool color = game.Clock.WhiteToMove;
-                    await Clients.Group(game.GameId).SendAsync("GameEnded", new GameEnded($"{(color ? "white" : "black")} won by checkmate", color, GameEndReason.Checkmate));
+                    await gameManager.EndGame(game, new GameEnded($"{(color ? "white" : "black")} won by checkmate", color, GameEndReason.Checkmate));
                 }
                 else
                 {
-                    await Clients.Group(game.GameId).SendAsync("GameEnded", new GameEnded($"Draw by stalemate", null, GameEndReason.Stalemate));
+                    await gameManager.EndGame(game, new GameEnded($"Draw by stalemate", null, GameEndReason.Stalemate));
                 }
             }
 
             // Switch Side
             game.Clock.WhiteToMove = !game.Clock.WhiteToMove;
+
+            // Remove Debris
+            if (game.DrawOfferedByUserToken != null)
+            {
+                string? connectionId = game.White.Data.Token == token ? game.Black.ConnectionId : game.White.ConnectionId;
+                if (connectionId != null)
+                {
+                    await Clients.Client(connectionId).SendAsync("RemoveDrawPop-up");
+                }
+
+                game.DrawOfferedByUserToken = null;
+            }
 
             // Return the game to the group
             var caller = new PublicGameInfo(game, token);
@@ -226,16 +237,13 @@ namespace ChessAPi
             await Clients.OthersInGroup(game.GameId).SendAsync("ReceiveGame", senders);
         }
 
-        public record GameEnded(string Message, bool? Winner, GameEndReason Reason);
-
         public async Task Resign()
         {
             if (!GetGameAndToken(out Game game, out string token))
                 return;
 
             bool color = game.White.Data.Token != token;
-            await Clients.Group(game.GameId).SendAsync("GameEnded", new GameEnded($"{(color ? "white" : "black")} won by resignation", color, GameEndReason.Resignation));
-            gameManager.Remove(game);
+            await gameManager.EndGame(game, new GameEnded($"{(color ? "white" : "black")} won by resignation", color, GameEndReason.Resignation));
         }
 
         public async Task Draw()
@@ -244,8 +252,9 @@ namespace ChessAPi
                 return;
 
             if (game.DrawOfferedByUserToken != null) return;
+            game.DrawOfferedByUserToken = token;
 
-            string? connectionId = game.White.Data.Token == token ? game.Black.ConnectionId : game.White.ConnectionId; 
+            string? connectionId = game.White.Data.Token == token ? game.Black.ConnectionId : game.White.ConnectionId;
             if (connectionId != null)
             {
                 await Clients.Client(connectionId).SendAsync("DrawOffered");
