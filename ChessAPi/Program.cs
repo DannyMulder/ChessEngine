@@ -143,6 +143,14 @@ namespace ChessAPi
             return await queueManager.HandleQueue(Context.ConnectionId, token);
         }
 
+        // REMOVE AFTER TESTING
+
+        public void RestartGames()
+        {
+            gameManager.ActiveGames.Clear();
+            Clients.All.SendAsync("ReceiveMessage", "Server got restarted.");
+        }
+
         // ═══════════════════════════════════════════
         //              REJOIN MANAGEMENT
         // ═══════════════════════════════════════════
