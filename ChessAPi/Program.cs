@@ -218,12 +218,12 @@ namespace ChessAPi
             game.Clock.WhiteToMove = !game.Clock.WhiteToMove;
 
             // Remove Debris
-            if (game.DrawOfferedByUserToken != null)
+            if (game.DrawOfferedByUserToken != token)
             {
+                await Clients.Caller.SendAsync("RemoveDrawPop-up");
                 string? connectionId = game.White.Data.Token == token ? game.Black.ConnectionId : game.White.ConnectionId;
                 if (connectionId != null)
                 {
-                    await Clients.Caller.SendAsync("RemoveDrawPop-up");
                     await Clients.Client(connectionId).SendAsync("RemoveDrawPop-up");
                 }
 
@@ -267,13 +267,16 @@ namespace ChessAPi
             if (!GetGameAndToken(out Game game, out string token))
                 return;
 
-            if (accepted)
+            if (game.DrawOfferedByUserToken != null)
             {
-                await gameManager.EndGame(game, new GameEnded("Draw by agreement", null, GameEndReason.DrawByAgreement));
-            }
-            else
-            {
-                game.DrawOfferedByUserToken = null;
+                if (accepted)
+                {
+                    await gameManager.EndGame(game, new GameEnded("Draw by agreement", null, GameEndReason.DrawByAgreement));
+                }
+                else
+                {
+                    game.DrawOfferedByUserToken = null;
+                }
             }
 
             string? connectionId = game.White.Data.Token == token ? game.Black.ConnectionId : game.White.ConnectionId;
