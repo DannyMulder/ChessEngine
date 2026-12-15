@@ -104,6 +104,13 @@ namespace ChessAPi
                     return;
                 }
 
+                //Game? game = gameManager.GetGameByToken(token);
+
+                //if (game != null)
+                //{
+                //    await Clients.Group(game.GameId).SendAsync("Disconnected");
+                //}
+
                 Context.Items["token"] = token;
                 Context.Items["connectionId"] = Context.ConnectionId;
 
@@ -124,6 +131,13 @@ namespace ChessAPi
                 Queue? inQueue = queueManager.GetQueue(token);
                 if (inQueue != null)
                     queueManager.Queues.Remove(inQueue);
+
+                //Game? game = gameManager.GetGameByToken(token);
+
+                //if (game != null)
+                //{
+                //    await Clients.Group(game.GameId).SendAsync("Reconnected", );
+                //}
             }
             else
             {
@@ -218,7 +232,7 @@ namespace ChessAPi
             game.Clock.WhiteToMove = !game.Clock.WhiteToMove;
 
             // Remove Debris
-            if (game.DrawOfferedByUserToken != token)
+            if (game.DrawOfferedByUserToken != null && game.DrawOfferedByUserToken != token)
             {
                 await Clients.Caller.SendAsync("RemoveDrawPop-up");
                 string? connectionId = game.White.Data.Token == token ? game.Black.ConnectionId : game.White.ConnectionId;
@@ -234,8 +248,8 @@ namespace ChessAPi
             var caller = new PublicGameInfo(game, token);
             var senders = new PublicGameInfo(game, caller.IsWhite ? game.Black.Data.Token : game.White.Data.Token);
 
-            await Clients.Caller.SendAsync("ReceiveGame", caller);
-            await Clients.OthersInGroup(game.GameId).SendAsync("ReceiveGame", senders);
+            await Clients.Caller.SendAsync("ReceiveGame", caller, move);
+            await Clients.OthersInGroup(game.GameId).SendAsync("ReceiveGame", senders, move);
         }
 
         public async Task Resign()
