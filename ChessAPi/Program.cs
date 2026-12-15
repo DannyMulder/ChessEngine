@@ -223,6 +223,7 @@ namespace ChessAPi
                 string? connectionId = game.White.Data.Token == token ? game.Black.ConnectionId : game.White.ConnectionId;
                 if (connectionId != null)
                 {
+                    await Clients.Caller.SendAsync("RemoveDrawPop-up");
                     await Clients.Client(connectionId).SendAsync("RemoveDrawPop-up");
                 }
 
