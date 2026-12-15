@@ -268,7 +268,7 @@ namespace ChessAPi
 
             if (accepted)
             {
-                await Clients.Group(game.GameId).SendAsync("GameEnded", new GameEnded("Draw by agreement", null, GameEndReason.DrawByAgreement));
+                await gameManager.EndGame(game, new GameEnded("Draw by agreement", null, GameEndReason.DrawByAgreement));
             }
             else
             {
