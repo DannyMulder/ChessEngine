@@ -175,7 +175,7 @@ namespace ChessAPi
 
             await gameManager.RejoinGame(game, Context.ConnectionId, token);
 
-            await Clients.Caller.SendAsync("Join", new PublicGameInfo(game, token));
+            await Clients.Caller.SendAsync("ReceiveGame", new PublicGameInfo(game, token));
         }
 
         // ═══════════════════════════════════════════
