@@ -16,6 +16,7 @@ namespace ChessAPi
         public PublicPlayer Black { get; set; } = new PublicPlayer(game.Black);
         public GameClock Clock { get; set; } = game.Clock;
         public Board Board { get; set; } = game.Board;
+        public Move LastMove { get; set; } = game.LastMove;
         public bool IsWhite { get; set; } = game.White.Data.Token == token;
     }
 
