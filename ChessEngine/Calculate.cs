@@ -264,14 +264,13 @@ namespace ChessEngine
 
                 foreach (int[] direction in Moves.KingMoves[kingPos])
                     if ((king & 1UL << direction[0]) != 0) return true;
+
+                foreach (int position in white ? Moves.WhitePawnAttacks[kingPos][0] : Moves.BlackPawnAttacks[kingPos][0])
+                    if ((pawns & 1UL << position) != 0) return true;
             }
             catch (Exception e)
             {
                 Console.WriteLine(e);
-                Console.WriteLine($"White: {white}");
-                Console.WriteLine($"White king: {board.whiteKing:X16}");
-                Console.WriteLine($"Black king: {board.blackKing:X16}");
-                Console.WriteLine(kingPos);
             }
 
             return false;

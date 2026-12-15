@@ -86,6 +86,25 @@ namespace ChessAPi
         }
     }
 
+    public enum GameEndReason
+    {
+        None = 0,
+
+        // Win
+        Checkmate,
+        Resignation,
+        Timeout,
+        Abandonment,
+
+        // Draw
+        DrawByAgreement,
+        Stalemate,
+        InsufficientMaterial,
+        ThreefoldRepetition,
+        FiftyMoveRule,
+        TimeoutVsInsufficientMaterial
+    }
+
     public class GameManager(
         IHubContext<ChessHub> hub
     )

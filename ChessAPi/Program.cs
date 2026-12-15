@@ -218,25 +218,6 @@ namespace ChessAPi
             await Clients.OthersInGroup(game.GameId).SendAsync("ReceiveGame", senders);
         }
 
-        public enum GameEndReason
-        {
-            None = 0,
-
-            // Winst / Verlies (Decisive)
-            Checkmate,              // Schaakmat
-            Resignation,            // Opgave
-            Timeout,                // Door de vlag gegaan (tijd op)
-            Abandonment,            // Verbinding verbroken en niet op tijd teruggekomen
-
-            // Remise (Draws)
-            DrawByAgreement,        // Remise overeengekomen
-            Stalemate,              // Pat (geen geldige zetten meer, maar niet schaak)
-            InsufficientMaterial,   // Onvoldoende materiaal om mat te zetten (bijv. Koning tegen Koning)
-            ThreefoldRepetition,    // Drie keer dezelfde stelling
-            FiftyMoveRule,          // 50 zetten zonder slagzet of pionzet
-            TimeoutVsInsufficientMaterial // Tijd is op, maar de tegenstander heeft niet genoeg stukken om mat te zetten
-        }
-
         public record GameEnded(string Message, bool? Winner, GameEndReason Reason);
 
         public async Task Resign()
@@ -256,12 +237,16 @@ namespace ChessAPi
 
             if (game.DrawOfferedByUserToken != null) return;
 
-            await Clients.OthersInGroup(game.GameId).SendAsync("DrawOffered");
+            string? connectionId = game.White.Data.Token == token ? game.Black.ConnectionId : game.White.ConnectionId; 
+            if (connectionId != null)
+            {
+                await Clients.Client(connectionId).SendAsync("DrawOffered");
+            }
         }
 
         public async Task RespondToDraw(bool accepted)
         {
-            if (!GetGameAndToken(out Game game, out _))
+            if (!GetGameAndToken(out Game game, out string token))
                 return;
 
             if (accepted)
@@ -271,7 +256,12 @@ namespace ChessAPi
             else
             {
                 game.DrawOfferedByUserToken = null;
-                await Clients.Group(game.GameId).SendAsync("CancelDraw");
+            }
+
+            string? connectionId = game.White.Data.Token == token ? game.Black.ConnectionId : game.White.ConnectionId;
+            if (connectionId != null)
+            {
+                await Clients.Client(connectionId).SendAsync("RemoveDrawPop-up");
             }
         }
 

@@ -114,6 +114,7 @@
             ..rookMoves,
         ];
 
+        // Default moves
         public static int[][][] WhitePawnMoves { get; private set; } = [];
         public static int[][][] BlackPawnMoves { get; private set; } = [];
         public static int[][][] WhitePawnAttacks { get; private set; } = [];
