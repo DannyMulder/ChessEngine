@@ -138,31 +138,27 @@
                 List<int> blackMoves = [];
                 List<int> whiteAttack = [];
                 List<int> blackAttack = [];
+                blackMoves.Add(i + 8);
+                whiteMoves.Add(i - 8);
 
-                if (i > 7 && i < 56)
+                // White home square
+                if (i >= 48 && i <= 55)
+                    whiteMoves.Add(i - 16);
+
+                // Black home square
+                else if (i >= 8 && i <= 15)
+                    blackMoves.Add(i + 16);
+
+                int col = i % 8;
+                if (col != 0)
                 {
-                    blackMoves.Add(i + 8);
-                    whiteMoves.Add(i - 8);
-
-                    // White home square
-                    if (i >= 48 && i <= 55)
-                        whiteMoves.Add(i - 16);
-
-                    // Black home square
-                    else if (i >= 8 && i <= 15)
-                        blackMoves.Add(i + 16);
-
-                    int col = i % 8;
-                    if (col != 0)
-                    {
-                        whiteAttack.Add(i - 9);
-                        blackAttack.Add(i + 7);
-                    }
-                    if (col != 7)
-                    {
-                        whiteAttack.Add(i - 7);
-                        blackAttack.Add(i + 9);
-                    }
+                    whiteAttack.Add(i - 9);
+                    blackAttack.Add(i + 7);
+                }
+                if (col != 7)
+                {
+                    whiteAttack.Add(i - 7);
+                    blackAttack.Add(i + 9);
                 }
 
                 WhitePawnMoves[i] = [[.. whiteMoves]];
