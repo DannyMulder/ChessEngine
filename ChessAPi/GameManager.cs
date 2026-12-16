@@ -9,12 +9,22 @@ namespace ChessAPi
         public int Elo { get; set; } = player.Data.Elo;
     }
 
+    public class PublicGameClock(GameClock clock)
+    {
+        // Not supporting milliseconds
+        public double WhiteTime { get; set; } = clock.WhiteTime.TotalSeconds;
+        public double BlackTime { get; set; } = clock.BlackTime.TotalSeconds;
+
+        public DateTime LastMoveAt { get; set; } = DateTime.UtcNow;
+        public bool WhiteToMove { get; set; } = true;
+    }
+
     public class PublicGameInfo(Game game, string token) // Should be used to send game information to clients without exposing sensitive data
     {
         public string GameId { get; set; } = game.GameId;
         public PublicPlayer White { get; set; } = new PublicPlayer(game.White);
         public PublicPlayer Black { get; set; } = new PublicPlayer(game.Black);
-        public GameClock Clock { get; set; } = game.Clock;
+        public PublicGameClock Clock { get; set; } = new PublicGameClock(game.Clock);
         public Board Board { get; set; } = game.Board;
         public Move LastMove { get; set; } = game.LastMove;
         public bool IsWhite { get; set; } = game.White.Data.Token == token;
