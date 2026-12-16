@@ -1,0 +1,109 @@
+body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+#login {
+    width: min(420px, 90vw);
+    padding: 40px;
+    background: #1b2030;
+    border: 1px solid #30384d;
+    border-radius: 20px;
+    box-shadow: 0 0 5px 0  var(--border);
+}
+
+.login-header {
+    margin-bottom: 35px;
+}
+
+.login-header h1 {
+    font-size: 36px;
+    margin: 0 0 10px;
+}
+
+.login-header p {
+    color: #929bb0;
+    font-size: 14px;
+    margin: 0;
+}
+
+.input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-bottom: 22px;
+}
+
+.input-group label {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.input-group input {
+    width: 100%;
+    padding: 14px;
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    outline: none;
+    font-size: 14px;
+    transition: 0.2s;
+}
+
+.input-group input:focus {
+    border-color: var(--accent);
+}
+
+.input-group input::placeholder {
+    color: var(--border);
+}
+
+.forgot-password {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: -8px;
+    margin-bottom: 25px;
+}
+
+a {
+    color: var(--highlight);
+    text-decoration: none;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+a:hover {
+    color: var(--highlight);
+    text-decoration: underline;
+}
+
+.login-button {
+    width: 100%;
+    padding: 14px;
+    border-radius: 10px;
+    border: 2px solid var(--border);
+    background: var(--accent);
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.login-button:hover {
+    background: var(--highlight);
+    transform: translateY(-1px);
+}
+
+.register {
+    display: flex;
+    justify-content: center;
+    gap: 5px;
+    margin-top: 30px;
+    font-size: 13px;
+}
+
+#email-section {
+    display: none;
+}

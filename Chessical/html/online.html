@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Playing Chess</title>
+    <link rel="stylesheet" href="../css/root.css">
+    <link rel="stylesheet" href="../css/game.css">
+    <link rel="stylesheet" href="../css/UI.css">
+    <link rel="icon" type="image/png" href="../images/pieces/wk.png">
+</head>
+
+<body data-theme="fire">
+
+<div id="notification-container"></div>
+<div id="draw-offer-container"></div>
+
+<main>
+    <section id="gameBoardPanel">
+        <div class="playerInfo top">
+            <div id="opponent-clock" class="clock c">00:00</div>
+            <div id="opponent-name" class="name c">Opponent</div>
+            <div id="settings">*</div>
+        </div>
+        <div class="c">
+            <div id="board"></div>
+        </div>
+        <div class="playerInfo bottom">
+            <div id="you-clock" class="clock c">00:00</div>
+            <div id="you-name" class="name c">You</div>
+        </div>
+    </section>
+
+    <section id="gameControlsPanel">
+        <div class="buttonControlGroup">
+            <button onclick="{
+            token = `c024199b-dee5-11f1-9b93-3833c5ff52cf`;
+            Connect();
+        }">Danny c0
+            </button>
+            <button onclick="{
+            token = `bb32b784-df5a-11f1-9031-3833c5ff52cf`;
+            Connect();
+        }">Nikhil bb
+            </button>
+        </div>
+
+        <div class="buttonControlGroup">
+            <button onclick="connection.invoke(`Resign`)">Resign</button>
+            <button onclick="{
+                connection.invoke(`Draw`);
+                ShowDrawPending();
+                }">Offer Draw
+            </button>
+        </div>
+
+        <p>Do not press please</p>
+        <button style="color: black" onclick="connection.invoke(`RestartGames`)">Restart Server</button>
+    </section>
+</main>
+
+</body>
+<script src="../js/UI/UI.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js"></script>
+<script src="../js/data/loadData.js"></script>
+<script src="../js/html/game.js"></script>
+<script src="../js/html/online.js"></script>
+<script>
+    // Connect();
+</script>
+</html>

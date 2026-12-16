@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+    <link rel="stylesheet" href="../css/root.css">
+    <link rel="stylesheet" href="../css/home.css">
+    <link rel="stylesheet" href="../css/UI.css">
+</head>
+<body data-theme="forest">
+
+<header>
+    <nav>
+        <div id="logo" class="c">Chessical.com</div>
+        <div class="item c" onclick="SwitchSection(`online`)">Play Online</div>
+        <div class="item c" onclick="SwitchSection(`friends`)">Play Friends</div>
+        <div class="item c" onclick="SwitchSection(`bots`)">Play Bots</div>
+        <div class="item c" onclick="SwitchSection(`analyse`)">Analyse</div>
+    </nav>
+</header>
+
+<main>
+    <section id="online">
+        <div id="name-display">Welcome</div>
+        <div class="long-group">
+            <div class="group-item">
+                <div class="header">Play against random</div>
+                <button id="play-button" onclick="Queue(this)">Play</button>
+            </div>
+            <div></div>
+            <div></div>
+        </div>
+    </section>
+
+    <section id="friends">
+        <h1>Friends</h1>
+    </section>
+
+    <section id="bots">
+        <h1>Engine</h1>
+        <div class="bot-group">
+            <div class="bot" onclick="location.href=`offline.html`">Engine</div>
+        </div>
+        <h1>Bots</h1>
+        <div class="bot-group">
+            <div class="bot">Pawn Solo</div>
+            <div class="bot">Knightmare</div>
+            <div class="bot">Bishop.exe</div>
+            <div class="bot">Rookwood</div>
+            <div class="bot">Sir Checkmate</div>
+        </div>
+    </section>
+
+    <section id="analyse">
+        <h1>Analyse</h1>
+    </section>
+</main>
+
+<footer>
+
+</footer>
+
+</body>
+<script src="../js/UI/UI.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js"></script>
+<script src="../js/data/loadData.js"></script>
+<script src="../js/html/home.js"></script>
+</html>

@@ -1,0 +1,118 @@
+/* Messages */
+
+#notification-container {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 15vw;
+
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    z-index: 9999;
+    pointer-events: none;
+}
+
+.notification {
+    background: var(--layer);
+    border: 2px solid var(--border);
+    border-radius: 8px;
+
+    padding: 12px;
+    color: white;
+
+    animation: notification-enter 0.3s ease forwards;
+    pointer-events: auto;
+}
+
+@keyframes notification-enter {
+    from {
+        opacity: 0;
+        transform: translateX(100%);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.notification.removing {
+    animation: notification-exit 0.3s ease forwards;
+}
+
+@keyframes notification-exit {
+    to {
+        opacity: 0;
+        transform: translateX(100%);
+    }
+}
+
+/* Draw offering pop-up */
+
+#draw-offer-container {
+    position: fixed;
+    bottom: 0;
+    right: 0;
+    width: 25vw;
+
+    z-index: 10000;
+}
+
+.draw-offer {
+    background: var(--layer);
+    border: 2px solid var(--border);
+    border-radius: 8px;
+
+    padding: 12px;
+    color: white;
+
+    animation: draw-offer-enter 0.3s ease forwards;
+}
+
+.draw-offer p {
+    margin: 8px 0 12px;
+}
+
+.draw-offer-buttons {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.draw-offer-buttons button {
+    flex: 1;
+    padding: 8px;
+
+    border: 2px solid var(--border);
+    border-radius: 6px;
+
+    background: var(--surface);
+    color: white;
+    cursor: pointer;
+}
+
+.draw-offer-buttons button:hover {
+    background: var(--layer);
+    filter: brightness(1.2);
+}
+
+@keyframes draw-offer-enter {
+    from {
+        opacity: 0;
+        transform: translateX(100%);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+#settings {
+    background-image: none;
+    width: 1vw;
+    aspect-ratio: 1;
+    cursor: pointer;
+    font-size: 2.5vw;
+}
+/* */

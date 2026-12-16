@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Home</title>
+    <link rel="stylesheet" href="../css/root.css">
+    <link rel="stylesheet" href="../css/login.css">
+    <link rel="icon" type="image/png" href="../images/pieces/wk.png">
+</head>
+
+<body>
+
+
+<div id="login">
+    <div class="login-header">
+        <h1 id="login-header">Login</h1>
+        <p>Welcome! Please enter your details.</p>
+    </div>
+
+    <form>
+        <div class="input-group">
+            <label for="username">Username</label>
+            <input id="username" type="text" pattern="[A-Za-z]+" placeholder="Enter your username">
+        </div>
+
+        <div id="email-section" class="input-group">
+            <label for="email">Email address</label>
+            <input id="email" type="email" autocomplete="true" placeholder="Enter your email">
+        </div>
+
+        <div class="input-group">
+            <label for="password">Password</label>
+            <input id="password" type="password" autocomplete="true" placeholder="Enter your password">
+        </div>
+
+        <div class="forgot-password">
+            <a>Forgot password?</a>
+        </div>
+
+        <button type="button" onclick="Login()" class="login-button">
+            Sign in
+        </button>
+    </form>
+
+    <div class="register">
+        <span id="register-text">Don't have an account?</span>
+        <a id="register-button" onclick="ToggleLoginRegister()">Register</a>
+    </div>
+</div>
+
+
+</body>
+
+<script src="../js/html/login.js"></script>
+<script src="../js/database/database.js"></script>
+</html>
