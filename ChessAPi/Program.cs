@@ -95,7 +95,7 @@ namespace ChessAPi
         {
             if (GetCheckToken(out string token))
             {
-                var (exists, result) = await Database.CheckUserExist("userValidation", token);
+                var (exists, result) = await Database.CheckUserExist(token);
 
                 if (!exists)
                 {

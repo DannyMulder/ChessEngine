@@ -47,6 +47,8 @@ namespace ChessAPi
         {
             string gameId = Guid.NewGuid().ToString();
 
+            // Database connection
+
             Game game = new(gameId, queue1.Data, queue2.Data);
 
             gameManager.Add(game);

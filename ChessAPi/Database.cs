@@ -1,4 +1,7 @@
-﻿namespace ChessAPi
+﻿// THIS FILE SHOULD SEND A SECRET KEY TO DATABASE. HIGH RISK CURRENTLY
+// Everyone could request data now
+
+namespace ChessAPi
 {
     using System.Net.Http.Json;
 
@@ -28,11 +31,11 @@
             );
         }
 
-        public static async Task<(bool exists, UserResponse<object>)> CheckUserExist(string status, string token)
+        public static async Task<(bool exists, UserResponse<object>)> CheckUserExist(string token)
         {
             var response = await GetResponse(new
             {
-                status,
+                status = "userValidation",
                 token
             });
 
@@ -51,11 +54,11 @@
             return (result.Success, result);
         }
 
-        public static async Task<UserResponse<UserData?>?> GetUserData(string status, string token)
+        public static async Task<UserResponse<UserData?>?> GetUserData(string token)
         {
             var response = await GetResponse(new
             {
-                status,
+                status = "userData",
                 token
             });
 

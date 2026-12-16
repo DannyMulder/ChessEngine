@@ -11,15 +11,15 @@ namespace ChessAPi
 
     public class PublicGameClock(GameClock clock)
     {
-        // Not supporting milliseconds
-        public double WhiteTime { get; set; } = clock.WhiteTime.TotalSeconds;
-        public double BlackTime { get; set; } = clock.BlackTime.TotalSeconds;
+        // Not supporting Milliseconds, Hours and Days. Change to TimeSpan later. Front-end should display
+        public double WhiteTime { get; set; } = clock.NonUpdatableTime(true).TotalSeconds;
+        public double BlackTime { get; set; } = clock.NonUpdatableTime(false).TotalSeconds;
 
-        public DateTime LastMoveAt { get; set; } = DateTime.UtcNow;
-        public bool WhiteToMove { get; set; } = true;
+        public DateTime LastMoveAt { get; set; } = clock.LastMoveAt;
+        public bool WhiteToMove { get; set; } = clock.WhiteToMove;
     }
 
-    public class PublicGameInfo(Game game, string token) // Should be used to send game information to clients without exposing sensitive data
+    public class PublicGameInfo(Game game, string token) // Should be used to send game information to clients without exposing sensitive data using static ChessAPi.GameClock;
     {
         public string GameId { get; set; } = game.GameId;
         public PublicPlayer White { get; set; } = new PublicPlayer(game.White);
@@ -36,7 +36,7 @@ namespace ChessAPi
         public string? ConnectionId { get; set; } = null;
     }
 
-    public class GameClock
+    public class GameClock()
     {
         public TimeSpan WhiteTime { get; set; } = TimeSpan.FromMinutes(10);
         public TimeSpan BlackTime { get; set; } = TimeSpan.FromMinutes(10);
@@ -55,7 +55,17 @@ namespace ChessAPi
             return remaining <= TimeSpan.Zero;
         }
 
-        public TimeSpan UpdateTime()
+        public TimeSpan NonUpdatableTime(bool white)
+        {
+            if (WhiteToMove != white)
+                return white ? WhiteTime : BlackTime;
+
+            TimeSpan elapsed = DateTime.UtcNow - LastMoveAt;
+
+            return white ? WhiteTime - elapsed : BlackTime - elapsed;
+        }
+
+        public TimeSpan UpdateTime() // Return time of players turn
         {
             TimeSpan elapsed = DateTime.UtcNow - LastMoveAt;
 
@@ -152,6 +162,7 @@ namespace ChessAPi
 
         public async Task EndGame(Game game, GameEnded matchData)
         {
+            if (game == null) return;
             // Database updating (with matchData)
 
             //
@@ -170,6 +181,8 @@ namespace ChessAPi
             {
                 foreach (var game in gameManager.ActiveGames.ToList())
                 {
+                    if (game == null) continue;
+
                     if (!game.Clock.IsExpired())
                         continue;
 
