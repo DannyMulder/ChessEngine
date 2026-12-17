@@ -35,6 +35,8 @@ namespace ChessAPi
 
             var (allowed, _short, _long) = Calculate.CanCastle(white, in board);
 
+            Console.WriteLine(white + ", short: " + _short + ", long: " + _long);
+
             if (allowed)
             {
                 if (_short)
@@ -45,7 +47,7 @@ namespace ChessAPi
                     moves.Add(king);
                     moves.Add(rook);
                 }
-                else if (_long)
+                if (_long)
                 {
                     Move king = white ? Calculate.whiteLongCastleKing : Calculate.blackLongCastleKing;
                     Move rook = white ? Calculate.whiteLongCastleRook : Calculate.blackLongCastleRook;

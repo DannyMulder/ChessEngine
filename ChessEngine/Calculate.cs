@@ -269,11 +269,11 @@ namespace ChessEngine
         }
 
         private static readonly ulong whiteShortCastleSquares = 0x6000000000000000;
-        private static readonly ulong whiteLongCastlePieces = 0x070000000000000;
-        private static readonly ulong whiteLongCastleAttacking = 0x0300000000000000;
+        private static readonly ulong whiteLongCastlePieces = 0x0E00000000000000;
+        private static readonly ulong whiteLongCastleAttacking = 0x0C00000000000000;
         private static readonly ulong blackShortCastleSquares = 0x0000000000000060;
-        private static readonly ulong blackLongCastlePieces = 0x0000000000000007;
-        private static readonly ulong blackLongCastleAttacking = 0x0000000000000003;
+        private static readonly ulong blackLongCastlePieces = 0x000000000000000E;
+        private static readonly ulong blackLongCastleAttacking = 0x000000000000000C;
 
         // Can still castle even if king is moved or rooks
         public static (bool allowed, bool _short, bool _long) CanCastle(bool white, in Board board)
