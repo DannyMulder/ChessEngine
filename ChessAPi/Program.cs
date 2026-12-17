@@ -186,7 +186,7 @@ namespace ChessAPi
 
             await gameManager.RejoinGame(game, Context.ConnectionId, token);
 
-            await Clients.Caller.SendAsync("ReceiveGame", new PublicGameInfo(game, token));
+            await Clients.Caller.SendAsync("ReceiveGame", new PublicGameInfo(game, token), GeneralGameplayManager.GetLegalMoves(game.White.Data.Token == token, game.Board));
         }
 
         // ═══════════════════════════════════════════
@@ -225,22 +225,16 @@ namespace ChessAPi
             // Update board
             game.LastMove = move;
 
-            //Console.WriteLine(move.Start);
-            //Console.WriteLine(move.End);
-            //Console.WriteLine(move.Piece);
-
-            // Check if move was a castle move
+            //Check if move was a castle move
             var (didCastle, casteledBoard) = GeneralGameplayManager.MoveWasCastle(game.Clock.WhiteToMove, game.Board, move);
-
-            Console.WriteLine(didCastle);
 
             if (didCastle)
                 game.Board = casteledBoard;
             else
-                game.Board = game.Board.MovePiece(move);
+                game.Board.MovePiece(move);
 
             // Check for checkmate or pat
-            if (Calculate.GetAllMoves(!game.Clock.WhiteToMove, game.Board).Count == 0) // Opponent
+            if (GeneralGameplayManager.GetLegalMoves(!game.Clock.WhiteToMove, game.Board).Count == 0) // Opponent
             {
                 if (Calculate.IsSquareAttacked(!game.Clock.WhiteToMove, game.Board,
                     BitOperations.TrailingZeroCount(
@@ -277,8 +271,8 @@ namespace ChessAPi
             var caller = new PublicGameInfo(game, token);
             var senders = new PublicGameInfo(game, caller.IsWhite ? game.Black.Data.Token : game.White.Data.Token);
 
-            await Clients.Caller.SendAsync("ReceiveGame", caller);
-            await Clients.OthersInGroup(game.GameId).SendAsync("ReceiveGame", senders);
+            await Clients.Caller.SendAsync("ReceiveGame", caller, GeneralGameplayManager.GetLegalMoves(caller.IsWhite, caller.Board));
+            await Clients.OthersInGroup(game.GameId).SendAsync("ReceiveGame", senders, GeneralGameplayManager.GetLegalMoves(senders.IsWhite, senders.Board));
         }
 
         public async Task Resign()
@@ -370,7 +364,8 @@ namespace ChessAPi
 
             app.MapPost("/UpdateBoard", (UpdateBoardRequest request) =>
             {
-                return Results.Ok(request.Board.MovePiece(request.Move));
+                request.Board.MovePiece(request.Move);
+                return Results.Ok(request.Board);
             });
 
             app.MapHub<ChessHub>("/chessHub");

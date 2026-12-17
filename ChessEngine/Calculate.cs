@@ -44,7 +44,8 @@ namespace ChessEngine
             {
                 nodes++;
 
-                Board newBoard = board.MovePiece(move);
+                Board newBoard = board;
+                newBoard.MovePiece(move);
 
                 double score = -Search(
                     !white,
@@ -87,7 +88,8 @@ namespace ChessEngine
             {
                 nodes++;
 
-                Board newBoard = board.MovePiece(move);
+                Board newBoard = board;
+                newBoard.MovePiece(move);
 
                 double score = -Search(
                     !white,
@@ -106,7 +108,7 @@ namespace ChessEngine
             return alpha;
         }
 
-        public static List<Move> GetAllMoves(bool white, in Board board)
+        public static List<Move> GetAllMoves(bool white, Board board)
         {
             List<Move> moves = [];
             ulong ownPieces = board.Occupying(white);
@@ -186,14 +188,20 @@ namespace ChessEngine
                 }
             }
 
-            for (int i = moves.Count - 1; i >= 0; i--)
-                if (IsSquareAttacked(white, board.MovePiece(moves[i]),
+            moves.RemoveAll(move =>
+            {
+                Board newBoard = board;
+                newBoard.MovePiece(move);
+                if (IsSquareAttacked(white, newBoard,
                     BitOperations.TrailingZeroCount(
-                        white ? board.whiteKing : board.blackKing
+                        white ? newBoard.whiteKing : newBoard.blackKing
                         )
-                    ))
-                    moves.RemoveAt(i);
+                    )) return true;
 
+                return false;
+            });
+
+            // Should be Engine Side
             SortMoves(white, in moves, board);
 
             return moves;
@@ -356,10 +364,10 @@ namespace ChessEngine
                 board.whiteCastled = true;
             else board.blackCastled = true;
 
-            Board newBoard = board.MovePiece(king);
-            Board veryNewBoard = newBoard.MovePiece(rook);
+            board.MovePiece(king);
+            board.MovePiece(rook);
 
-            return veryNewBoard;
+            return board;
         }
     }
 }
