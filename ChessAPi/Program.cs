@@ -53,6 +53,16 @@ namespace ChessAPi
             app.UseRouting();
             app.UseCors("AllowFrontend");
 
+            app.UseExceptionHandler(errorApp =>
+            {
+                errorApp.Run(async context =>
+                {
+                    context.Response.StatusCode = StatusCodes.Status400BadRequest;
+                    await context.Response.WriteAsync("Invalid request.");
+                });
+
+            });
+
             app.MapChessEndpoints();
 
             app.Run();
