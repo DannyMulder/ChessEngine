@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="c4c34e06-2e42-46e8-9af8-598c6836627a" name="Changes" comment="" />
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="ComposerSettings">
+	 
+  </component>
+  <component name="FileTemplateManagerImpl">
+    <option name="RECENT_TEMPLATES">
+      <list>
+        <option value="HTML File" />
+        <option value="Dockerfile" />
+        <option value="JavaScript File" />
+        <option value="CSS File" />
+      </list>
+    </option>
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="GitHubPullRequestSearchHistory"><![CDATA[{
+  "lastFilter": {
+    "state": "OPEN",
+    "assignee": "DannyMulder"
+  }
+}]]></component>
+  <component name="GithubPullRequestsUISettings"><![CDATA[{
+  "selectedUrlAndAccountId": {
+    "url": "https://github.com/DannyMulder/ChessEngine.git",
+    "accountId": "7c4ec7cd-e4ea-4373-82fe-236ef6e1f53a"
+  }
+}]]></component>
+  <component name="HighlightingSettingsPerFile">
+    <setting file="file://$PROJECT_DIR$/logic.js" root0="FORCE_HIGHLIGHTING" />
+  </component>
+  <component name="McpProjectServerCommands">
+    <commands />
+    <urls />
+  </component>
+  <component name="NextEditCompletionFeaturesState">
+    <decayedCancelled>
+      <entry key="MS100" value="1.5338808493343155" />
+      <entry key="MS500" value="3.5715421688760336" />
+      <entry key="S2" value="5.720790293468334" />
+      <entry key="S5" value="7.077383812252268" />
+      <entry key="S10" value="9.360539874971693" />
+      <entry key="S30" value="13.742761832425238" />
+      <entry key="S60" value="15.624771695954784" />
+      <entry key="M2" value="16.743166971229872" />
+      <entry key="M5" value="17.47957813199734" />
+      <entry key="M10" value="17.73927859574967" />
+      <entry key="M15" value="17.893678094409967" />
+      <entry key="M30" value="19.970188335809347" />
+      <entry key="H1" value="31.13925132251483" />
+      <entry key="H2" value="78.32353065528206" />
+      <entry key="H4" value="208.469759694309" />
+      <entry key="D1" value="728.7943876800757" />
+      <entry key="W1" value="2534.6828969818635" />
+    </decayedCancelled>
+    <decayedSelected>
+      <entry key="MS100" value="0.0" />
+      <entry key="MS500" value="0.0" />
+      <entry key="S2" value="0.0" />
+      <entry key="S5" value="0.0" />
+      <entry key="S10" value="3.359930271440422E-269" />
+      <entry key="S30" value="8.005032566617851E-90" />
+      <entry key="S60" value="6.725889208423605E-45" />
+      <entry key="M2" value="2.1831631635388705E-22" />
+      <entry key="M5" value="7.41990396706642E-9" />
+      <entry key="M10" value="2.4295382384430692E-4" />
+      <entry key="M15" value="0.007782302098269514" />
+      <entry key="M30" value="0.2507411201793912" />
+      <entry key="H1" value="1.750141751764965" />
+      <entry key="H2" value="9.429471721490735" />
+      <entry key="H4" value="32.37267294991642" />
+      <entry key="D1" value="132.5003658284748" />
+      <entry key="W1" value="575.339453053715" />
+    </decayedSelected>
+    <decayedShown>
+      <entry key="MS100" value="1.4784668332131752" />
+      <entry key="MS500" value="3.511988771173654" />
+      <entry key="S2" value="5.694126908446254" />
+      <entry key="S5" value="7.063745657554805" />
+      <entry key="S10" value="9.351129829364098" />
+      <entry key="S30" value="13.737993343350432" />
+      <entry key="S60" value="15.622041031101771" />
+      <entry key="M2" value="16.741699137649036" />
+      <entry key="M5" value="17.478964071501174" />
+      <entry key="M10" value="17.739209015297426" />
+      <entry key="M15" value="17.901234920669847" />
+      <entry key="M30" value="20.220561994885617" />
+      <entry key="H1" value="32.88837904302613" />
+      <entry key="H2" value="87.75002961750688" />
+      <entry key="H4" value="240.83709874707947" />
+      <entry key="D1" value="861.2911255698433" />
+      <entry key="W1" value="3110.020201179305" />
+    </decayedShown>
+  </component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 3,
+  &quot;fromUser&quot;: false
+}</component>
+  <component name="ProjectId" id="3KyifRUcSFQixygoY1qwS1iT7z8" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "DefaultHtmlFileTemplate": "HTML File",
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.MCP Project settings loaded": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
+    "codeWithMe.voiceChat.enabledByDefault": "false",
+    "com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1": "true",
+    "git-widget-placeholder": "main",
+    "junie.onboarding.icon.badge.shown": "true",
+    "last_opened_file_path": "C:/xampp/htdocs/Chessical",
+    "list.type.of.created.stylesheet": "CSS",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.jshint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.jshint": "",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "settings.editor.selected.configurable": "org.jetbrains.plugins.github.ui.GithubSettingsConfigurable",
+    "to.speed.mode.migration.done": "true"
+  }
+}]]></component>
+  <component name="RecentsManager">
+    <key name="CopyFile.RECENT_KEYS">
+      <recent name="C:\xampp\htdocs\Chess\html" />
+    </key>
+    <key name="MoveFile.RECENT_KEYS">
+      <recent name="C:\xampp\htdocs\Chessical\Chessical" />
+      <recent name="C:\xampp\htdocs\Chessical\js\UI" />
+      <recent name="C:\xampp\htdocs\Chess\html" />
+      <recent name="C:\xampp\htdocs\Chess\images\eyes" />
+      <recent name="C:\xampp\htdocs\Chess\images\brows" />
+    </key>
+  </component>
+  <component name="SharedIndexes">
+    <attachedChunks>
+      <set>
+        <option value="bundled-js-predefined-d6986cc7102b-4abd2a77f808-JavaScript-PS-262.10315.130" />
+        <option value="bundled-php-predefined-a98d8de5180a-9522f28f0b20-com.jetbrains.php.sharedIndexes-PS-262.10315.130" />
+      </set>
+    </attachedChunks>
+  </component>
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="c4c34e06-2e42-46e8-9af8-598c6836627a" name="Changes" comment="" />
+      <created>1792536311708</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1792536311708</updated>
+      <workItem from="1792536313043" duration="36551000" />
+      <workItem from="1792702988023" duration="16701000" />
+      <workItem from="1792876779823" duration="10598000" />
+      <workItem from="1793350550869" duration="16000" />
+      <workItem from="1793695030072" duration="606000" />
+      <workItem from="1793699692067" duration="14000" />
+      <workItem from="1794399731255" duration="50660000" />
+      <workItem from="1794558176086" duration="14330000" />
+      <workItem from="1794613836681" duration="427000" />
+      <workItem from="1794614292257" duration="23903000" />
+      <workItem from="1794697140873" duration="9056000" />
+      <workItem from="1794783492924" duration="2876000" />
+      <workItem from="1794821078356" duration="2936000" />
+      <workItem from="1794868284102" duration="24011000" />
+      <workItem from="1795001489691" duration="4111000" />
+      <workItem from="1795074015135" duration="3553000" />
+      <workItem from="1795161006242" duration="4523000" />
+      <workItem from="1795188591233" duration="3486000" />
+      <workItem from="1795612150402" duration="3319000" />
+      <workItem from="1795658446769" duration="10927000" />
+      <workItem from="1795701909508" duration="2295000" />
+      <workItem from="1795764854432" duration="13714000" />
+      <workItem from="1795788022056" duration="10638000" />
+      <workItem from="1796119738365" duration="20835000" />
+      <workItem from="1796283556957" duration="6939000" />
+      <workItem from="1796369634510" duration="1544000" />
+      <workItem from="1796377098955" duration="12893000" />
+      <workItem from="1796483131393" duration="1454000" />
+      <workItem from="1796735698292" duration="58916000" />
+      <workItem from="1797289831909" duration="29605000" />
+      <workItem from="1797430820379" duration="9590000" />
+    </task>
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+  <component name="Vcs.Log.Tabs.Properties">
+    <option name="TAB_STATES">
+      <map>
+        <entry key="MAIN">
+          <value>
+            <State />
+          </value>
+        </entry>
+      </map>
+    </option>
+  </component>
+  <component name="XSLT-Support.FileAssociations.UIState">
+    <expand />
+    <select />
+  </component>
+</project>
