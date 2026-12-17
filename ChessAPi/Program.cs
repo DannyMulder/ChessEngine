@@ -222,21 +222,17 @@ namespace ChessAPi
                 return;
             }
 
-            // Update board
+            // Update LastMove
             game.LastMove = move;
 
             //Check if move was a castle move
             var (didCastle, casteledBoard) = GeneralGameplayManager.MoveWasCastle(game.Clock.WhiteToMove, game.Board, move);
 
+            // Update Board
             if (didCastle)
                 game.Board = casteledBoard;
             else
-            {
-                //Console.WriteLine("Updated");
-                //Console.WriteLine(game.Board.whitePawns);
                 game.Board = game.Board.MovePiece(move);
-                //Console.WriteLine(game.Board.whitePawns);
-            }
 
             // Check for checkmate or pat
             if (GeneralGameplayManager.GetLegalMoves(!game.Clock.WhiteToMove, game.Board).Count == 0) // Opponent
