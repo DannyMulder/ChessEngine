@@ -39,37 +39,54 @@ namespace ChessAPi
                     )
                 ));
 
-            
+            var (allowed, _short, _long) = Calculate.CanCastle(white, in board);
 
+            if (allowed)
+            {
+                if (_short)
+                {
+                    Move king = white ? Calculate.whiteShortCastleKing : Calculate.blackShortCastleKing;
+                    Move rook = white ? Calculate.whiteShortCastleRook : Calculate.blackShortCastleRook;
+
+                    moves.Add(king);
+                    moves.Add(rook);
+                }
+                else if (_long)
+                {
+                    Move king = white ? Calculate.whiteLongCastleKing : Calculate.blackLongCastleKing;
+                    Move rook = white ? Calculate.whiteLongCastleRook : Calculate.blackLongCastleRook;
+
+                    moves.Add(king);
+                    moves.Add(rook);
+                }
+            }
 
             return moves;
         }
 
-        //public static bool MoveWasCastle(bool white, Board board, Move move)
-        //{
-        //    var (allowed, _short, _long) = Calculate.CanCastle(white, board);
+        public static (bool was, Board board) MoveWasCastle(bool white, Board board, Move move)
+        {
+            var (allowed, _short, _long) = Calculate.CanCastle(white, board);
 
-        //    if (allowed)
-        //    {
-        //        if (_short)
-        //        {
-        //            if (move == (white ? Calculate.whiteShortCastleKing : Calculate.blackShortCastleKing))
-        //            {
-        //                Calculate.ApplyCastle(white, board, true);
-        //                return true;
-        //            }
-        //        }
-        //        else if (_long)
-        //        {
-        //            if (move == (white ? Calculate.whiteLongCastleKing : Calculate.blackLongCastleKing))
-        //            {
-        //                Calculate.ApplyCastle(white, board, false);
-        //                return true;
-        //            }
-        //        }
-        //    }
+            if (allowed)
+            {
+                if (_short)
+                {
+                    if (move == (white ? Calculate.whiteShortCastleKing : Calculate.blackShortCastleKing))
+                    {
+                        return (true, Calculate.ApplyCastle(white, board, true));
+                    }
+                }
+                else if (_long)
+                {
+                    if (move == (white ? Calculate.whiteLongCastleKing : Calculate.blackLongCastleKing))
+                    {
+                        return (true, Calculate.ApplyCastle(white, board, false));
+                    }
+                }
+            }
 
-        //    return false;
-        //}
+            return (false, board);
+        }
     }
 }

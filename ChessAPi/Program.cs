@@ -225,9 +225,19 @@ namespace ChessAPi
             // Update board
             game.LastMove = move;
 
+            //Console.WriteLine(move.Start);
+            //Console.WriteLine(move.End);
+            //Console.WriteLine(move.Piece);
+
             // Check if move was a castle move
-            //if (!GeneralGameplayManager.MoveWasCastle(game.Clock.WhiteToMove, game.Board, move))
-            game.Board = game.Board.MovePiece(move);
+            var (didCastle, casteledBoard) = GeneralGameplayManager.MoveWasCastle(game.Clock.WhiteToMove, game.Board, move);
+
+            Console.WriteLine(didCastle);
+
+            if (didCastle)
+                game.Board = casteledBoard;
+            else
+                game.Board = game.Board.MovePiece(move);
 
             // Check for checkmate or pat
             if (Calculate.GetAllMoves(!game.Clock.WhiteToMove, game.Board).Count == 0) // Opponent

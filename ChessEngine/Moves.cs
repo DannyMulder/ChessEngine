@@ -55,6 +55,9 @@
                     else if ((b.blackQueens & endMask) != 0) b.blackQueens ^= endMask;
                     else if ((b.blackKing & endMask) != 0) b.blackKing ^= endMask;
                     break;
+
+                default:
+                    throw new ArgumentOutOfRangeException();
             }
 
             switch (move.Piece)

@@ -275,81 +275,91 @@ namespace ChessEngine
         private static readonly ulong blackLongCastleAttacking = 0x0000000000000003;
 
         // Can still castle even if king is moved or rooks
-        //public static (bool allowed, bool _short, bool _long) CanCastle(bool white, in Board board)
-        //{
-        //    if (white ? board.whiteCastled : board.blackCastled) return (false, false, false);
+        public static (bool allowed, bool _short, bool _long) CanCastle(bool white, in Board board)
+        {
+            if (white ? board.whiteCastled : board.blackCastled) return (false, false, false);
 
-        //    bool shortCastle = true;
-        //    bool longCastle = true;
+            bool shortCastle = true;
+            bool longCastle = true;
 
-        //    ulong shortCastleSqaures = white ? whiteShortCastleSquares : blackShortCastleSquares;
-        //    ulong longCastleSquareChecks = white ? whiteLongCastlePieces : blackLongCastlePieces;
-        //    ulong longCastleSquareAttack = white ? whiteLongCastleAttacking : blackLongCastleAttacking;
+            ulong shortCastleSqaures = white ? whiteShortCastleSquares : blackShortCastleSquares;
+            ulong longCastleSquareChecks = white ? whiteLongCastlePieces : blackLongCastlePieces;
+            ulong longCastleSquareAttack = white ? whiteLongCastleAttacking : blackLongCastleAttacking;
 
-        //    ulong occupying = board.Occupying(white);
+            ulong occupying = board.Occupying(white);
 
-        //    // Short: Check for pieces in the way
-        //    if ((shortCastleSqaures & occupying) != 0)
-        //    {
-        //        ulong pieces = shortCastleSqaures;
-        //        while (pieces != 0)
-        //        {
-        //            // Check if any sqaure is attacked by opponent
-        //            if (IsSquareAttacked(white, board, BitOperations.TrailingZeroCount(pieces)))
-        //            {
-        //                shortCastle = false;
-        //                break;
-        //            }
+            // Short: Check for pieces in the way
+            if ((shortCastleSqaures & occupying) == 0)
+            {
+                ulong pieces = shortCastleSqaures;
+                while (pieces != 0)
+                {
+                    // Check if any sqaure is attacked by opponent
+                    if (IsSquareAttacked(white, board, BitOperations.TrailingZeroCount(pieces)))
+                    {
+                        shortCastle = false;
+                        break;
+                    }
 
-        //            pieces &= pieces - 1;
-        //        }
-        //    }
+                    pieces &= pieces - 1;
+                }
+            }
+            else
+            {
+                shortCastle = false;
+            }
 
-        //    // Long castle works a bit different because the last sqaure does not have to be attacked
+            // Long castle works a bit different because the last sqaure does not have to be attacked
 
-        //    // Long: Check for pieces in the way
-        //    if ((longCastleSquareChecks & occupying) != 0)
-        //    {
-        //        ulong pieces = longCastleSquareAttack;
-        //        while (pieces != 0)
-        //        {
-        //            // Check if any sqaure is attacked by opponent
-        //            if (IsSquareAttacked(white, board, BitOperations.TrailingZeroCount(pieces)))
-        //            {
-        //                longCastle = false;
-        //                break;
-        //            }
+            // Long: Check for pieces in the way
+            if ((longCastleSquareChecks & occupying) == 0)
+            {
+                ulong pieces = longCastleSquareAttack;
+                while (pieces != 0)
+                {
+                    // Check if any sqaure is attacked by opponent
+                    if (IsSquareAttacked(white, board, BitOperations.TrailingZeroCount(pieces)))
+                    {
+                        longCastle = false;
+                        break;
+                    }
 
-        //            pieces &= pieces - 1;
-        //        }
-        //    }
+                    pieces &= pieces - 1;
+                }
+            }
+            else
+            {
+                longCastle = false;
+            }
 
-        //    return (shortCastle || longCastle, shortCastle, longCastle);
-        //}
+            return (shortCastle || longCastle, shortCastle, longCastle);
+        }
 
         // White castling
-        public static readonly Move whiteShortCastleKing = new(60, 62, 6);
-        public static readonly Move whiteShortCastleRook = new(63, 61, 4);
-        public static readonly Move whiteLongCastleKing = new(60, 58, 6);
-        public static readonly Move whiteLongCastleRook = new(56, 59, 4);
+        public static readonly Move whiteShortCastleKing = new(60, 62, 5);
+        public static readonly Move whiteShortCastleRook = new(63, 61, 3);
+        public static readonly Move whiteLongCastleKing = new(60, 58, 5);
+        public static readonly Move whiteLongCastleRook = new(56, 59, 3);
 
         // Black castling
-        public static readonly Move blackShortCastleKing = new(4, 6, 6);
-        public static readonly Move blackShortCastleRook = new(7, 5, 4);
-        public static readonly Move blackLongCastleKing = new(4, 2, 6);
-        public static readonly Move blackLongCastleRook = new(0, 3, 4);
+        public static readonly Move blackShortCastleKing = new(4, 6, 11);
+        public static readonly Move blackShortCastleRook = new(7, 5, 9);
+        public static readonly Move blackLongCastleKing = new(4, 2, 11);
+        public static readonly Move blackLongCastleRook = new(0, 3, 9);
 
-        //public static void ApplyCastle(bool white, Board board, bool _short)
-        //{
-        //    Move king = white ? (_short ? whiteShortCastleKing : whiteLongCastleKing) : (_short ? blackShortCastleKing : blackLongCastleKing);
-        //    Move rook = white ? (_short ? whiteShortCastleRook : whiteLongCastleRook) : (_short ? blackShortCastleRook : blackLongCastleRook);
+        public static Board ApplyCastle(bool white, Board board, bool _short)
+        {
+            Move king = white ? (_short ? whiteShortCastleKing : whiteLongCastleKing) : (_short ? blackShortCastleKing : blackLongCastleKing);
+            Move rook = white ? (_short ? whiteShortCastleRook : whiteLongCastleRook) : (_short ? blackShortCastleRook : blackLongCastleRook);
 
-        //    if (white)
-        //        board.whiteCastled = true;
-        //    else board.blackCastled = true;
+            if (white)
+                board.whiteCastled = true;
+            else board.blackCastled = true;
 
-        //    board.MovePiece(king);
-        //    board.MovePiece(rook);
-        //}
+            Board newBoard = board.MovePiece(king);
+            Board veryNewBoard = newBoard.MovePiece(rook);
+
+            return veryNewBoard;
+        }
     }
 }
