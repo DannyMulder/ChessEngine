@@ -1,4 +1,5 @@
 ﻿using ChessEngine;
+using System.Numerics;
 
 namespace ChessAPi
 {
@@ -30,11 +31,45 @@ namespace ChessAPi
 
         public static List<Move> GetLegalMoves(bool white, Board board)
         {
-            var moves = Calculate.GetAllMoves(white, board);
+            var moves = Calculate.GetAllMoves(white, in board);
 
-            moves.RemoveAll(move => Calculate.IsSquareAttacked(white, board.MovePiece(move)));
+            moves.RemoveAll(move => Calculate.IsSquareAttacked(white, board.MovePiece(move),
+                BitOperations.TrailingZeroCount(
+                    white ? board.whiteKing : board.blackKing
+                    )
+                ));
+
+            
+
 
             return moves;
         }
+
+        //public static bool MoveWasCastle(bool white, Board board, Move move)
+        //{
+        //    var (allowed, _short, _long) = Calculate.CanCastle(white, board);
+
+        //    if (allowed)
+        //    {
+        //        if (_short)
+        //        {
+        //            if (move == (white ? Calculate.whiteShortCastleKing : Calculate.blackShortCastleKing))
+        //            {
+        //                Calculate.ApplyCastle(white, board, true);
+        //                return true;
+        //            }
+        //        }
+        //        else if (_long)
+        //        {
+        //            if (move == (white ? Calculate.whiteLongCastleKing : Calculate.blackLongCastleKing))
+        //            {
+        //                Calculate.ApplyCastle(white, board, false);
+        //                return true;
+        //            }
+        //        }
+        //    }
+
+        //    return false;
+        //}
     }
 }

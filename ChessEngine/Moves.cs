@@ -18,6 +18,9 @@
         public ulong blackQueens = 0x0000000000000008;
         public ulong blackKing = 0x0000000000000010;
 
+        public bool whiteCastled = false;
+        public bool blackCastled = false;
+
         public readonly ulong Occupying(bool white)
         {
             return white ?

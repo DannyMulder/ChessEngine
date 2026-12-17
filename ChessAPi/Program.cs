@@ -1,5 +1,6 @@
 using ChessEngine;
 using Microsoft.AspNetCore.SignalR;
+using System.Numerics;
 
 namespace ChessAPi
 {
@@ -205,20 +206,27 @@ namespace ChessAPi
             }
 
             // Check if the move is valid
-            if (!Calculate.GetAllMoves(game.Clock.WhiteToMove, game.Board).Exists(_move => _move == move))
+            if (!GeneralGameplayManager.GetLegalMoves(game.Clock.WhiteToMove, game.Board).Exists(_move => _move == move))
             {
-                await Clients.Caller.SendAsync("ReceiveMessage", "Not a valid move.");
+                await Clients.Caller.SendAsync("ReceiveMessage", "Not a legal move.");
                 return;
             }
 
             // Update board
             game.LastMove = move;
+
+            // Check if move was a castle move
+            //if (!GeneralGameplayManager.MoveWasCastle(game.Clock.WhiteToMove, game.Board, move))
             game.Board = game.Board.MovePiece(move);
 
             // Check for checkmate or pat
             if (Calculate.GetAllMoves(!game.Clock.WhiteToMove, game.Board).Count == 0) // Opponent
             {
-                if (Calculate.IsSquareAttacked(!game.Clock.WhiteToMove, game.Board)) // Opponent
+                if (Calculate.IsSquareAttacked(!game.Clock.WhiteToMove, game.Board,
+                    BitOperations.TrailingZeroCount(
+                        !game.Clock.WhiteToMove ? game.Board.whiteKing : game.Board.blackKing
+                        )
+                    )) // Opponent
                 {
                     bool color = game.Clock.WhiteToMove;
                     await gameManager.EndGame(game, new GameEnded($"{(color ? "white" : "black")} won by checkmate", color, GameEndReason.Checkmate));
