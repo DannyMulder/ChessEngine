@@ -15,15 +15,17 @@ namespace ChessAPi
             {
                 var (move, score) = Calculate.Board(white, board, depth, thinkTime);
 
+                Board newBoard = board;
+
                 if (move != null)
                 {
-                    board.MovePiece(move ?? new Move());
+                    newBoard = board.MovePiece(move ?? new Move());
                 }
 
                 if (double.IsInfinity(score))
                     score = 0;
 
-                return (move != null, move, board, score);
+                return (move != null, move, newBoard, score);
             });
         }
 

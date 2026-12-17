@@ -29,30 +29,32 @@
                 blackPawns | blackKnights | blackBishops | blackRooks | blackQueens | blackKing;
         }
 
-        public void MovePiece(Move move)
+        public readonly Board MovePiece(Move move)
         {
             // IF IT DOESNT WORK ANYMORE THIS IS THE PROBLEM
             ulong startMask = 1UL << move.Start;
             ulong endMask = 1UL << move.End;
 
+            Board b = this;
+
             switch (move.Piece < 6 ? 6 : 0)
             {
                 case 0:
-                    if ((whitePawns & endMask) != 0) whitePawns ^= endMask;
-                    else if ((whiteKnights & endMask) != 0) whiteKnights ^= endMask;
-                    else if ((whiteBishops & endMask) != 0) whiteBishops ^= endMask;
-                    else if ((whiteRooks & endMask) != 0) whiteRooks ^= endMask;
-                    else if ((whiteQueens & endMask) != 0) whiteQueens ^= endMask;
-                    else if ((whiteKing & endMask) != 0) whiteKing ^= endMask;
+                    if ((b.whitePawns & endMask) != 0) b.whitePawns ^= endMask;
+                    else if ((b.whiteKnights & endMask) != 0) b.whiteKnights ^= endMask;
+                    else if ((b.whiteBishops & endMask) != 0) b.whiteBishops ^= endMask;
+                    else if ((b.whiteRooks & endMask) != 0) b.whiteRooks ^= endMask;
+                    else if ((b.whiteQueens & endMask) != 0) b.whiteQueens ^= endMask;
+                    else if ((b.whiteKing & endMask) != 0) b.whiteKing ^= endMask;
                     break;
 
                 case 6:
-                    if ((blackPawns & endMask) != 0) blackPawns ^= endMask;
-                    else if ((blackKnights & endMask) != 0) blackKnights ^= endMask;
-                    else if ((blackBishops & endMask) != 0) blackBishops ^= endMask;
-                    else if ((blackRooks & endMask) != 0) blackRooks ^= endMask;
-                    else if ((blackQueens & endMask) != 0) blackQueens ^= endMask;
-                    else if ((blackKing & endMask) != 0) blackKing ^= endMask;
+                    if ((b.blackPawns & endMask) != 0) b.blackPawns ^= endMask;
+                    else if ((b.blackKnights & endMask) != 0) b.blackKnights ^= endMask;
+                    else if ((b.blackBishops & endMask) != 0) b.blackBishops ^= endMask;
+                    else if ((b.blackRooks & endMask) != 0) b.blackRooks ^= endMask;
+                    else if ((b.blackQueens & endMask) != 0) b.blackQueens ^= endMask;
+                    else if ((b.blackKing & endMask) != 0) b.blackKing ^= endMask;
                     break;
 
                 default:
@@ -61,22 +63,24 @@
 
             switch (move.Piece)
             {
-                case 0: whitePawns ^= startMask | endMask; break;
-                case 1: whiteKnights ^= startMask | endMask; break;
-                case 2: whiteBishops ^= startMask | endMask; break;
-                case 3: whiteRooks ^= startMask | endMask; break;
-                case 4: whiteQueens ^= startMask | endMask; break;
-                case 5: whiteKing ^= startMask | endMask; break;
-                case 6: blackPawns ^= startMask | endMask; break;
-                case 7: blackKnights ^= startMask | endMask; break;
-                case 8: blackBishops ^= startMask | endMask; break;
-                case 9: blackRooks ^= startMask | endMask; break;
-                case 10: blackQueens ^= startMask | endMask; break;
-                case 11: blackKing ^= startMask | endMask; break;
+                case 0: b.whitePawns ^= startMask | endMask; break;
+                case 1: b.whiteKnights ^= startMask | endMask; break;
+                case 2: b.whiteBishops ^= startMask | endMask; break;
+                case 3: b.whiteRooks ^= startMask | endMask; break;
+                case 4: b.whiteQueens ^= startMask | endMask; break;
+                case 5: b.whiteKing ^= startMask | endMask; break;
+                case 6: b.blackPawns ^= startMask | endMask; break;
+                case 7: b.blackKnights ^= startMask | endMask; break;
+                case 8: b.blackBishops ^= startMask | endMask; break;
+                case 9: b.blackRooks ^= startMask | endMask; break;
+                case 10: b.blackQueens ^= startMask | endMask; break;
+                case 11: b.blackKing ^= startMask | endMask; break;
 
                 default:
                     throw new ArgumentOutOfRangeException();
             }
+
+            return b;
         }
     }
 

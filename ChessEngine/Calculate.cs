@@ -44,12 +44,9 @@ namespace ChessEngine
             {
                 nodes++;
 
-                Board newBoard = board;
-                newBoard.MovePiece(move);
-
                 double score = -Search(
                     !white,
-                    in newBoard,
+                    board.MovePiece(move),
                     depth - 1,
                     double.NegativeInfinity,
                     double.PositiveInfinity
@@ -65,7 +62,7 @@ namespace ChessEngine
             return (bestMove, bestScore);
         }
 
-        static double Search(bool white, in Board board, int depth, double alpha, double beta)
+        static double Search(bool white, Board board, int depth, double alpha, double beta)
         {
             if (depth == 0)
                 return Evaluate.Board(white, board);
@@ -88,12 +85,9 @@ namespace ChessEngine
             {
                 nodes++;
 
-                Board newBoard = board;
-                newBoard.MovePiece(move);
-
                 double score = -Search(
                     !white,
-                    in newBoard,
+                    board.MovePiece(move),
                     depth - 1,
                     -beta,
                     -alpha
@@ -190,8 +184,7 @@ namespace ChessEngine
 
             moves.RemoveAll(move =>
             {
-                Board newBoard = board;
-                newBoard.MovePiece(move);
+                Board newBoard = board.MovePiece(move);
                 if (IsSquareAttacked(white, newBoard,
                     BitOperations.TrailingZeroCount(
                         white ? newBoard.whiteKing : newBoard.blackKing
@@ -364,8 +357,8 @@ namespace ChessEngine
                 board.whiteCastled = true;
             else board.blackCastled = true;
 
-            board.MovePiece(king);
-            board.MovePiece(rook);
+            board = board.MovePiece(king);
+            board = board.MovePiece(rook);
 
             return board;
         }

@@ -231,7 +231,12 @@ namespace ChessAPi
             if (didCastle)
                 game.Board = casteledBoard;
             else
-                game.Board.MovePiece(move);
+            {
+                //Console.WriteLine("Updated");
+                //Console.WriteLine(game.Board.whitePawns);
+                game.Board = game.Board.MovePiece(move);
+                //Console.WriteLine(game.Board.whitePawns);
+            }
 
             // Check for checkmate or pat
             if (GeneralGameplayManager.GetLegalMoves(!game.Clock.WhiteToMove, game.Board).Count == 0) // Opponent
@@ -364,8 +369,7 @@ namespace ChessAPi
 
             app.MapPost("/UpdateBoard", (UpdateBoardRequest request) =>
             {
-                request.Board.MovePiece(request.Move);
-                return Results.Ok(request.Board);
+                return Results.Ok(request.Board.MovePiece(request.Move));
             });
 
             app.MapHub<ChessHub>("/chessHub");
