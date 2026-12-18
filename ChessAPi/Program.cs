@@ -229,8 +229,6 @@ namespace ChessAPi
             var (didCastle, casteledBoard) = GeneralGameplayManager.MoveWasCastle(game.Clock.WhiteToMove, game.Board, move);
             var (didPromote, promotedBoard) = GeneralGameplayManager.MoveWasPromotion(game.Clock.WhiteToMove, game.Board, move, game.Clock.WhiteToMove ? 4 : 10);
 
-            Console.WriteLine((game.Clock.WhiteToMove ? "white" : "black") + "didPromote: " + didPromote);
-
             // Update Board
             if (didCastle)
                 game.Board = casteledBoard;
