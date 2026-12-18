@@ -374,6 +374,19 @@ namespace ChessAPi
         }
 
         // ═══════════════════════════════════════════
+        //           INTERACTION MANAGEMENT
+        // ═══════════════════════════════════════════
+
+        public async Task SendMessage(string gameId, string message)
+        {
+            if (message == "" || message.Length > 100) return;
+            if (!GetGameByGameIdAndToken(gameId, out _, out _, out bool owner))
+                return;
+
+            await Clients.Group(gameId).SendAsync("ReceiveChatMessage", owner, message);
+        }
+
+        // ═══════════════════════════════════════════
         //       AN EMPTY VOID JUST LIKE MY SOUL
         // ═══════════════════════════════════════════
     }
