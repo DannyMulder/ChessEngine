@@ -314,8 +314,8 @@ namespace ChessAPi
 
             await Clients.Client(connectionId!).SendAsync(
                 "ReceiveGame",
-                caller,
-                GeneralGameplayManager.GetLegalMoves(caller.IsWhite, caller.Board)
+                sender,
+                GeneralGameplayManager.GetLegalMoves(sender.IsWhite, sender.Board)
             );
 
             List<Move> moves = [];
