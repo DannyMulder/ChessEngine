@@ -58,7 +58,7 @@ namespace ChessAPi
             return moves;
         }
 
-        public static (bool was, Board board) MoveWasCastle(bool white, Board board, Move move)
+        public static (bool was, Board board) MoveWasCastle(bool white, Board board, in Move move)
         {
             var (allowed, _short, _long) = Calculate.CanCastle(white, in board);
 
@@ -78,6 +78,18 @@ namespace ChessAPi
                         return (true, Calculate.ApplyCastle(white, ref board, false));
                     }
                 }
+            }
+
+            return (false, board);
+        }
+
+        public static (bool was, Board board) MoveWasPromotion(bool white, Board board, in Move move, int type)
+        {
+            bool allowed = Calculate.CanPromote(white, move, type);
+
+            if (allowed)
+            {
+                return (true, Calculate.ApplyPromotion(white, ref board, in move, type));
             }
 
             return (false, board);

@@ -364,29 +364,36 @@ namespace ChessEngine
             return board;
         }
 
-        // Promotion
         public static bool CanPromote(bool white, in Move move, int type) =>
             (white ? type is 1 or 2 or 3 or 4 : type is 7 or 8 or 9 or 10)
             && move.Type == (white ? 0 : 6)
             && (white ? move.End >= 56 : move.End <= 7);
 
-        public static Board ApplyPromotion(bool white, ref Board board, in Move move, int type) // Type is what it wants to promote to
+        // Promotion
+        public static Board ApplyPromotion(bool white, ref Board board, in Move move, int type)
         {
             board = board.MovePiece(move);
 
-            ulong knights = white ? board.blackKnights : board.whiteKnights;
-            ulong bishops = white ? board.blackBishops : board.whiteBishops;
-            ulong rooks = white ? board.blackRooks : board.whiteRooks;
-            ulong queens = white ? board.blackQueens : board.whiteQueens;
+            ulong endMask = 1UL << move.End;
 
+            // Vaporize pawn
             if (white)
-                board.whitePawns &= ~(0xFFUL << (7 * 8));
+                board.whitePawns &= ~endMask;
             else
-                board.blackPawns &= ~0xFFUL;
+                board.blackPawns &= ~endMask;
 
-            switch (white ? type : type - 6)
+            // Add piece
+            switch (type)
             {
+                case 1: board.whiteKnights |= endMask; break;
+                case 2: board.whiteBishops |= endMask; break;
+                case 3: board.whiteRooks |= endMask; break;
+                case 4: board.whiteQueens |= endMask; break;
 
+                case 7: board.blackKnights |= endMask; break;
+                case 8: board.blackBishops |= endMask; break;
+                case 9: board.blackRooks |= endMask; break;
+                case 10: board.blackQueens |= endMask; break;
             }
 
             return board;

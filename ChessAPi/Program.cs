@@ -227,10 +227,13 @@ namespace ChessAPi
 
             //Check if move was a castle move
             var (didCastle, casteledBoard) = GeneralGameplayManager.MoveWasCastle(game.Clock.WhiteToMove, game.Board, move);
+            var (didPromote, promotedBoard) = GeneralGameplayManager.MoveWasPromotion(game.Clock.WhiteToMove, game.Board, move, promotionType = game.Clock.WhiteToMove ? 4 : 10);
 
             // Update Board
             if (didCastle)
                 game.Board = casteledBoard;
+            else if (didPromote)
+                game.Board = promotedBoard;
             else
                 game.Board = game.Board.MovePiece(move);
 
