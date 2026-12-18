@@ -60,7 +60,7 @@ namespace ChessAPi
 
         public static (bool was, Board board) MoveWasCastle(bool white, Board board, Move move)
         {
-            var (allowed, _short, _long) = Calculate.CanCastle(white, board);
+            var (allowed, _short, _long) = Calculate.CanCastle(white, in board);
 
             if (allowed)
             {
@@ -68,14 +68,14 @@ namespace ChessAPi
                 {
                     if (move == (white ? Calculate.whiteShortCastleKing : Calculate.blackShortCastleKing))
                     {
-                        return (true, Calculate.ApplyCastle(white, board, true));
+                        return (true, Calculate.ApplyCastle(white, ref board, true));
                     }
                 }
                 else if (_long)
                 {
                     if (move == (white ? Calculate.whiteLongCastleKing : Calculate.blackLongCastleKing))
                     {
-                        return (true, Calculate.ApplyCastle(white, board, false));
+                        return (true, Calculate.ApplyCastle(white, ref board, false));
                     }
                 }
             }

@@ -1,6 +1,6 @@
 ﻿namespace ChessEngine
 {
-    public record struct Move(int Start = 0, int End = 0, int Piece = 0);
+    public record struct Move(int Start = 0, int End = 0, int Type = 0);
 
     public struct Board()
     {
@@ -31,13 +31,12 @@
 
         public readonly Board MovePiece(Move move)
         {
-            // IF IT DOESNT WORK ANYMORE THIS IS THE PROBLEM
             ulong startMask = 1UL << move.Start;
             ulong endMask = 1UL << move.End;
 
             Board b = this;
 
-            switch (move.Piece < 6 ? 6 : 0)
+            switch (move.Type < 6 ? 6 : 0)
             {
                 case 0:
                     if ((b.whitePawns & endMask) != 0) b.whitePawns ^= endMask;
@@ -61,7 +60,7 @@
                     throw new ArgumentOutOfRangeException();
             }
 
-            switch (move.Piece)
+            switch (move.Type)
             {
                 case 0: b.whitePawns ^= startMask | endMask; break;
                 case 1: b.whiteKnights ^= startMask | endMask; break;

@@ -192,7 +192,7 @@ namespace ChessAPi
         // ═══════════════════════════════════════════
         //               GAME MANAGEMENT
         // ═══════════════════════════════════════════
-        public async Task SendMove(Move move)
+        public async Task SendMove(Move move, int promotionType)
         {
             // Check if its the clients game
             if (!GetGameAndToken(out Game game, out string token))
@@ -235,6 +235,7 @@ namespace ChessAPi
                 game.Board = game.Board.MovePiece(move);
 
             // Check for checkmate or pat
+            Console.WriteLine(game.Clock.WhiteToMove + ", MOVES: " + GeneralGameplayManager.GetLegalMoves(!game.Clock.WhiteToMove, game.Board).Count);
             if (GeneralGameplayManager.GetLegalMoves(!game.Clock.WhiteToMove, game.Board).Count == 0) // Opponent
             {
                 if (Calculate.IsSquareAttacked(!game.Clock.WhiteToMove, game.Board,

@@ -268,6 +268,7 @@ namespace ChessEngine
             return false;
         }
 
+        // Castling
         private static readonly ulong whiteShortCastleSquares = 0x6000000000000000;
         private static readonly ulong whiteLongCastlePieces = 0x0E00000000000000;
         private static readonly ulong whiteLongCastleAttacking = 0x0C00000000000000;
@@ -348,7 +349,7 @@ namespace ChessEngine
         public static readonly Move blackLongCastleKing = new(4, 2, 11);
         public static readonly Move blackLongCastleRook = new(0, 3, 9);
 
-        public static Board ApplyCastle(bool white, Board board, bool _short)
+        public static Board ApplyCastle(bool white, ref Board board, bool _short)
         {
             Move king = white ? (_short ? whiteShortCastleKing : whiteLongCastleKing) : (_short ? blackShortCastleKing : blackLongCastleKing);
             Move rook = white ? (_short ? whiteShortCastleRook : whiteLongCastleRook) : (_short ? blackShortCastleRook : blackLongCastleRook);
@@ -359,6 +360,34 @@ namespace ChessEngine
 
             board = board.MovePiece(king);
             board = board.MovePiece(rook);
+
+            return board;
+        }
+
+        // Promotion
+        public static bool CanPromote(bool white, in Move move, int type) =>
+            (white ? type is 1 or 2 or 3 or 4 : type is 7 or 8 or 9 or 10)
+            && move.Type == (white ? 0 : 6)
+            && (white ? move.End >= 56 : move.End <= 7);
+
+        public static Board ApplyPromotion(bool white, ref Board board, in Move move, int type) // Type is what it wants to promote to
+        {
+            board = board.MovePiece(move);
+
+            ulong knights = white ? board.blackKnights : board.whiteKnights;
+            ulong bishops = white ? board.blackBishops : board.whiteBishops;
+            ulong rooks = white ? board.blackRooks : board.whiteRooks;
+            ulong queens = white ? board.blackQueens : board.whiteQueens;
+
+            if (white)
+                board.whitePawns &= ~(0xFFUL << (7 * 8));
+            else
+                board.blackPawns &= ~0xFFUL;
+
+            switch (white ? type : type - 6)
+            {
+
+            }
 
             return board;
         }
