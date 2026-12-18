@@ -367,7 +367,7 @@ namespace ChessEngine
         public static bool CanPromote(bool white, in Move move, int type) =>
             (white ? type is 1 or 2 or 3 or 4 : type is 7 or 8 or 9 or 10)
             && move.Type == (white ? 0 : 6)
-            && (white ? move.End >= 56 : move.End <= 7);
+            && (white ? move.End <= 7 : move.End >= 56);
 
         // Promotion
         public static Board ApplyPromotion(bool white, ref Board board, in Move move, int type)

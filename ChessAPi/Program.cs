@@ -227,7 +227,9 @@ namespace ChessAPi
 
             //Check if move was a castle move
             var (didCastle, casteledBoard) = GeneralGameplayManager.MoveWasCastle(game.Clock.WhiteToMove, game.Board, move);
-            var (didPromote, promotedBoard) = GeneralGameplayManager.MoveWasPromotion(game.Clock.WhiteToMove, game.Board, move, promotionType = game.Clock.WhiteToMove ? 4 : 10);
+            var (didPromote, promotedBoard) = GeneralGameplayManager.MoveWasPromotion(game.Clock.WhiteToMove, game.Board, move, game.Clock.WhiteToMove ? 4 : 10);
+
+            Console.WriteLine((game.Clock.WhiteToMove ? "white" : "black") + "didPromote: " + didPromote);
 
             // Update Board
             if (didCastle)
@@ -238,7 +240,7 @@ namespace ChessAPi
                 game.Board = game.Board.MovePiece(move);
 
             // Check for checkmate or pat
-            Console.WriteLine(game.Clock.WhiteToMove + ", MOVES: " + GeneralGameplayManager.GetLegalMoves(!game.Clock.WhiteToMove, game.Board).Count);
+            //Console.WriteLine(game.Clock.WhiteToMove + ", MOVES: " + GeneralGameplayManager.GetLegalMoves(!game.Clock.WhiteToMove, game.Board).Count);
             if (GeneralGameplayManager.GetLegalMoves(!game.Clock.WhiteToMove, game.Board).Count == 0) // Opponent
             {
                 if (Calculate.IsSquareAttacked(!game.Clock.WhiteToMove, game.Board,
