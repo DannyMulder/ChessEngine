@@ -81,7 +81,7 @@ namespace ChessAPi
             return token != "";
         }
 
-        private bool GetGameAndToken(out Game game, out string token)
+        private bool GetGameByTokenAndToken(out Game game, out string token)
         {
             string _token = Context.Items["token"] as string ?? "";
             Game? _game = gameManager.GetGameByToken(_token);
@@ -92,6 +92,26 @@ namespace ChessAPi
                 token = default!;
                 return false;
             }
+
+            game = _game;
+            token = _token;
+            return true;
+        }
+
+        private bool GetGameByGameIdAndToken(string gameId, out Game game, out string token, out bool owner)
+        {
+            string _token = Context.Items["token"] as string ?? "";
+            Game? _game = gameManager.GetGameByGameId(gameId);
+
+            if (_game == null || _token == "")
+            {
+                game = default!;
+                token = default!;
+                owner = default!;
+                return false;
+            }
+
+            owner = _game.White.Data.Token == _token || _game.Black.Data.Token == _token;
 
             game = _game;
             token = _token;
@@ -179,14 +199,22 @@ namespace ChessAPi
         // ═══════════════════════════════════════════
         //              REJOIN MANAGEMENT
         // ═══════════════════════════════════════════
-        public async Task Rejoin()
+        public async Task Rejoin(string gameId)
         {
-            if (!GetGameAndToken(out Game game, out string token))
+            if (!GetGameByGameIdAndToken(gameId, out Game game, out string token, out bool owner))
                 return;
 
             await gameManager.RejoinGame(game, Context.ConnectionId, token);
 
-            await Clients.Caller.SendAsync("ReceiveGame", new PublicGameInfo(game, token), GeneralGameplayManager.GetLegalMoves(game.White.Data.Token == token, game.Board));
+            if (owner)
+            {
+                await Clients.Caller.SendAsync("ReceiveGame", new PublicGameInfo(game, token), GeneralGameplayManager.GetLegalMoves(game.White.Data.Token == token, game.Board));
+            }
+            else
+            {
+                List<Move> moves = [];
+                await Clients.Caller.SendAsync("ReceiveGame", new PublicGameInfo(game, token), moves);
+            }
         }
 
         // ═══════════════════════════════════════════
@@ -195,7 +223,7 @@ namespace ChessAPi
         public async Task SendMove(Move move, int promotionType)
         {
             // Check if its the clients game
-            if (!GetGameAndToken(out Game game, out string token))
+            if (!GetGameByTokenAndToken(out Game game, out string token))
             {
                 await Clients.Caller.SendAsync("ReceiveMessage", "This is not your game.");
                 return;
@@ -259,11 +287,13 @@ namespace ChessAPi
             // Switch Side
             game.Clock.WhiteToMove = !game.Clock.WhiteToMove;
 
+            // Connection Id from opponent
+            string? connectionId = game.White.Data.Token == token ? game.Black.ConnectionId : game.White.ConnectionId;
+
             // Remove Debris
             if (game.DrawOfferedByUserToken != null && game.DrawOfferedByUserToken != token)
             {
                 await Clients.Caller.SendAsync("RemoveDrawPop-up");
-                string? connectionId = game.White.Data.Token == token ? game.Black.ConnectionId : game.White.ConnectionId;
                 if (connectionId != null)
                 {
                     await Clients.Client(connectionId).SendAsync("RemoveDrawPop-up");
@@ -274,15 +304,30 @@ namespace ChessAPi
 
             // Return the game to the group
             var caller = new PublicGameInfo(game, token);
-            var senders = new PublicGameInfo(game, caller.IsWhite ? game.Black.Data.Token : game.White.Data.Token);
+            var sender = new PublicGameInfo(game, caller.IsWhite ? game.Black.Data.Token : game.White.Data.Token);
 
-            await Clients.Caller.SendAsync("ReceiveGame", caller, GeneralGameplayManager.GetLegalMoves(caller.IsWhite, caller.Board));
-            await Clients.OthersInGroup(game.GameId).SendAsync("ReceiveGame", senders, GeneralGameplayManager.GetLegalMoves(senders.IsWhite, senders.Board));
+            await Clients.Caller.SendAsync(
+                "ReceiveGame",
+                caller,
+                GeneralGameplayManager.GetLegalMoves(caller.IsWhite, caller.Board)
+            );
+
+            await Clients.Client(connectionId!).SendAsync(
+                "ReceiveGame",
+                caller,
+                GeneralGameplayManager.GetLegalMoves(caller.IsWhite, caller.Board)
+            );
+
+            List<Move> moves = [];
+            await Clients.GroupExcept(
+                game.GameId,
+                [Context.ConnectionId, connectionId!]
+            ).SendAsync("ReceiveGame", sender, moves);
         }
 
         public async Task Resign()
         {
-            if (!GetGameAndToken(out Game game, out string token))
+            if (!GetGameByTokenAndToken(out Game game, out string token))
                 return;
 
             bool color = game.White.Data.Token != token;
@@ -291,7 +336,7 @@ namespace ChessAPi
 
         public async Task Draw()
         {
-            if (!GetGameAndToken(out Game game, out string token))
+            if (!GetGameByTokenAndToken(out Game game, out string token))
                 return;
 
             if (game.DrawOfferedByUserToken != null) return;
@@ -306,7 +351,7 @@ namespace ChessAPi
 
         public async Task RespondToDraw(bool accepted)
         {
-            if (!GetGameAndToken(out Game game, out string token))
+            if (!GetGameByTokenAndToken(out Game game, out string token))
                 return;
 
             if (game.DrawOfferedByUserToken != null)
